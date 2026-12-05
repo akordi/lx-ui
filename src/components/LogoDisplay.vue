@@ -1,5 +1,6 @@
 <script setup>
 import { computed, inject, ref, watch } from 'vue';
+import { isClient } from '@vueuse/core';
 import { getLogo, getAltText } from '@/utils/logoUtils';
 import usePrintMode from '@/hooks/usePrintMode';
 
@@ -42,7 +43,7 @@ watch(
     // Paper is light; printing gives no time to fetch, so the light logos are loaded up front
     lightSources.value =
       theme === 'light' ? screenSources.value : await resolveSources(value, kind, size, 'light');
-    if (theme !== 'light') {
+    if (isClient && theme !== 'light') {
       Object.values(lightSources.value).forEach((url) => {
         if (url) new Image().src = url;
       });
