@@ -4,6 +4,7 @@ import LxButton from '@/components/Button.vue';
 import LxActionButton from '@/components/ActionButton.vue';
 import { logWarn } from '@/utils/devUtils';
 import useLx from '@/hooks/useLx';
+import usePrintMode from '@/hooks/usePrintMode';
 import { generateUUID } from '@/utils/stringUtils';
 import { flattenNestedActions, resolveActionGroups } from '@/utils/actionDefinitionsUtils';
 import { useFocusTrap } from '@vueuse/integrations/useFocusTrap';
@@ -100,6 +101,30 @@ function close(source = null) {
     emits('close');
   }
   deactivate();
+}
+
+// A modal dialog prints from the top layer over the page; reopening it fires `close`, which is skipped
+const printMode = usePrintMode();
+let printReopenCloses = 0;
+watch(
+  printMode,
+  (printing) => {
+    const dialog = nativeModal.value;
+    if (!dialog?.open || dialog.matches(':modal') !== printing) return;
+    printReopenCloses += 1;
+    dialog.close();
+    if (printing) dialog.show();
+    else dialog.showModal();
+  },
+  { flush: 'sync' }
+);
+
+function handleNativeClose() {
+  if (printReopenCloses > 0) {
+    printReopenCloses -= 1;
+    return;
+  }
+  close();
 }
 
 function handleKeyDown(event) {
@@ -230,6 +255,7 @@ defineExpose({ open, close });
       >
         <div
           :id="id"
+          data-component="lx-modal"
           class="lx-modal lx-region-component"
           :class="[
             { 'lx-modal-s': size === 's' || size === 'default' },
@@ -292,6 +318,7 @@ defineExpose({ open, close });
         <dialog
           ref="nativeModal"
           :id="id"
+          data-component="lx-modal"
           class="lx-modal lx-region-component"
           :class="[
             { 'lx-modal-s': size === 's' || size === 'default' },
@@ -302,7 +329,7 @@ defineExpose({ open, close });
           tabindex="-1"
           :style="`${topOutOfBounds}; ${bottomOutOfBounds}; ${paddingTopToken}`"
           :aria-labelledby="`${id}-label`"
-          @close="close"
+          @close="handleNativeClose"
           @keydown="handleKeyDown"
         >
           <header ref="modalHeader" class="lx-shadow-bottom">

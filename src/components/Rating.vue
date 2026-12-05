@@ -5,6 +5,8 @@ import LxIcon from '@/components/Icon.vue';
 import LxEmptyValue from '@/components/EmptyValue.vue';
 import { clampText, getDisplayTexts, isNil } from '@/utils/generalUtils';
 import { generateUUID } from '@/utils/stringUtils';
+import { formatDecimal } from '@/utils/format/number';
+import usePrintMode from '@/hooks/usePrintMode';
 
 const emits = defineEmits(['update:modelValue']);
 
@@ -211,6 +213,8 @@ function scrollIntoView({ behavior, block, container, inline }) {
 }
 
 defineExpose({ focus, scrollIntoView });
+
+const printMode = usePrintMode();
 </script>
 <template>
   <div class="lx-field-wrapper">
@@ -362,6 +366,10 @@ defineExpose({ focus, scrollIntoView });
       <div v-if="showInvalid" class="lx-invalidation-icon-wrapper">
         <LxIcon customClass="lx-invalidation-icon" value="invalid" />
       </div>
+      <span v-if="printMode && kind === '5stars'" class="lx-print">
+        <LxEmptyValue v-if="readOnly && !model" :texts="{ emptyValue: displayTexts.emptyValue }" />
+        <template v-else>{{ formatDecimal(model ?? 0, 1) }}/5</template>
+      </span>
     </div>
     <div
       class="lx-invalidation-message"

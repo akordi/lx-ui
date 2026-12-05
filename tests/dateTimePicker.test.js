@@ -1407,6 +1407,15 @@ describe('LxDateTimePicker', () => {
     readOnlyTest(wrapper);
   });
 
+  it('readOnly date-time without seconds', () => {
+    wrapper = mount(LxDateTimePicker, {
+      props: { readOnly: true, kind: 'date-time', modelValue: '2025-12-18T13:20' },
+      global: { stubs: ['router-link'], directives: { ClickAway: dummyClickAway } },
+    });
+
+    expect(wrapper.find('p.lx-data').text()).toContain('18.12.2025. 13:20');
+  });
+
   it('disabled', () => {
     expect(LxDateTimePicker).toBeTruthy();
 
@@ -1798,6 +1807,43 @@ describe('LxDateTimePicker', () => {
 
     const blackBarsThree = barsThree.filter((bar) => bar.classes().includes('bar-lx-black'));
     expect(blackBarsThree.length).toBe(1);
+  });
+
+  it('specialDates dictionary resolves semantic displayTypes to colours', async () => {
+    wrapper = mount(LxDateTimePicker, {
+      props: {
+        modelValue: '2025-05-07',
+        kind: 'date',
+        variant: 'picker',
+        specialDates: [
+          { category: 'one', dates: ['2025-05-07'] },
+          { category: 'two', dates: ['2025-05-07'] },
+          { category: 'three', dates: ['2025-05-07'] },
+        ],
+        dictionary: [
+          { id: 'one', name: 'Editing', displayType: 'editing' },
+          { value: 'two', displayName: 'Signed', displayType: 'signed' },
+          { id: 'three', name: 'Teal', displayType: 'teal-full' },
+        ],
+      },
+      global: {
+        stubs: ['router-link'],
+        directives: {
+          ClickAway: dummyClickAway,
+        },
+      },
+    });
+
+    const day = wrapper.findAll('.lx-calendar-day').find((d) => {
+      const content = d.find('.lx-calendar-day-content');
+      return content.exists() && content.text().trim() === '7';
+    });
+    const bars = day.findAll('.lx-day-layer-bar').map((bar) => bar.classes());
+    expect(bars).toEqual([
+      ['lx-day-layer-bar', 'bar-lx-editing'],
+      ['lx-day-layer-bar', 'bar-lx-purple'],
+      ['lx-day-layer-bar', 'bar-lx-teal'],
+    ]);
   });
 
   describe('locale', () => {
@@ -2900,3 +2946,18 @@ describe('LxDateTimePicker outOfRange', () => {
     expect(wrapper.emitted('outOfRange')).toBeUndefined();
   });
 });
+
+test.each(['date', 'time', 'date-time', 'month', 'year', 'month-year', 'quarters'])(
+  'LxDateTimePicker kind %s calendar panel does not reuse the input id',
+  async (kind) => {
+    wrapper = mount(LxDateTimePicker, {
+      props: { id: 'dtp', kind },
+      global: { stubs: ['router-link'], directives: { ClickAway: dummyClickAway } },
+      attachTo: document.body,
+    });
+    await wrapper.find('.lx-date-time-picker.lx-input-area').trigger('keyup', { key: 'ArrowDown' });
+
+    expect(document.querySelector('.lx-calendar-container')).toBeTruthy();
+    expect(document.querySelectorAll('#dtp')).toHaveLength(1);
+  }
+);

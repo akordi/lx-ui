@@ -39,10 +39,9 @@ function search(value) {
   if (value) emits('globalSearch', value);
 }
 
-// LxAutoComplete loads on demand, so open its menu once it actually mounts
-watch(autoCompleteRef, (autoComplete) => {
-  if (autoComplete && componentProps.autoOpen)
-    rootRef.value?.querySelector('.lx-autocomplete')?.click();
+// LxAutoComplete loads on demand, so open its menu once it is mounted and asked to
+watch([autoCompleteRef, () => componentProps.autoOpen], ([autoComplete, autoOpen]) => {
+  if (autoComplete && autoOpen) rootRef.value?.querySelector('.lx-autocomplete')?.click();
 });
 
 const selectedModel = computed({
@@ -122,8 +121,13 @@ defineExpose({ isInSearch, getDetailsButton });
           class="lx-autocomplete-item-content lx-global-search-result"
           :class="{ 'lx-global-search-result-with-icon': resultsHaveIcons }"
         >
-          <LxIcon v-if="item.icon" :value="item.icon" :iconSet="item.iconSet" />
-          <span>{{ item.name }}</span>
+          <LxIcon
+            v-if="item.icon"
+            class="lx-first-line-icon"
+            :value="item.icon"
+            :iconSet="item.iconSet"
+          />
+          <span :class="{ 'lx-first-line-text': item.icon }">{{ item.name }}</span>
         </span>
       </template>
     </LxAutoComplete>

@@ -166,6 +166,10 @@
   --color-badge-background: var(--color-waiting);
 }
 
+.lx-data-grid-wrapper .lx-data-grid-table-wrapper .lx-data-grid-category-badge.lx-badge.lx-category-black {
+  --color-badge-background: var(--color-data);
+}
+
 .lx-data-grid-wrapper .lx-data-grid-table-wrapper .lx-data-grid-category-badge.lx-badge.lx-category-yellow {
   --color-badge-background: var(--color-yellow);
 }
@@ -240,6 +244,10 @@
 
 .lx-data-grid-wrapper .lx-category-orange > .lx-category-displayer {
   background: var(--color-orange);
+}
+
+.lx-data-grid-wrapper .lx-category-black > .lx-category-displayer {
+  background: var(--color-data);
 }
 
 .lx-data-grid-wrapper .lx-category-yellow > .lx-category-displayer {
@@ -559,19 +567,29 @@
 
 /*** Cell text styles ***/
 
+.lx-data-grid-wrapper .lx-flag {
+  --flag-padding-s: var(--space-0);
+  --flag-padding-m: var(--space-0);
+  --flag-padding-l: var(--space-0);
+}
+
 .lx-data-grid .lx-cell,
 .lx-data-grid .lx-cell .lx-person-display-name,
-.lx-data-grid .lx-cell .flag-column span {
+.lx-data-grid .lx-cell .lx-flag {
   color: var(--color-data-grid-foreground-default);
   font-weight: var(--data-grid-text-default-font-weight);
 }
 
+.lx-data-grid .lx-cell .lx-flag {
+  --flag-text-line-height: 1.1em;
+}
+
 .lx-data-grid .lx-cell-secondary,
 .lx-data-grid .lx-cell-secondary .lx-person-display-name,
-.lx-data-grid .lx-cell-secondary .flag-column span,
+.lx-data-grid .lx-cell-secondary .lx-flag,
 .lx-data-grid .lx-cell-extra,
 .lx-data-grid .lx-cell-extra .lx-person-display-name,
-.lx-data-grid .lx-cell-extra .flag-column span {
+.lx-data-grid .lx-cell-extra .lx-flag {
   color: var(--color-data-grid-foreground-secondary);
   font-weight: var(--data-grid-text-secondary-font-weight);
 }
@@ -582,7 +600,7 @@
 
 .lx-data-grid .lx-cell-primary,
 .lx-data-grid .lx-cell-primary .lx-person-display-name,
-.lx-data-grid .lx-cell-primary .flag-column span {
+.lx-data-grid .lx-cell-primary .lx-flag {
   color: var(--color-data-grid-foreground-primary);
   font-weight: var(--data-grid-text-primary-font-weight);
 }
@@ -605,9 +623,9 @@
 .lx-grid-row.lx-selected .lx-cell,
 .lx-grid-row.lx-selected .lx-cell > span,
 .lx-grid-row.lx-selected .lx-cell .lx-person-display-name,
-.lx-grid-row.lx-selected .lx-cell .flag-column span,
+.lx-grid-row.lx-selected .lx-cell .lx-flag,
 .lx-theme-contrast .lx-grid-row.lx-selected .lx-cell-clickable > span,
-.lx-theme-contrast .lx-grid-row.lx-selected .lx-cell-clickable .flag-column span,
+.lx-theme-contrast .lx-grid-row.lx-selected .lx-cell-clickable .lx-flag,
 .lx-theme-contrast .lx-grid-row.lx-selected .lx-cell-clickable .lx-person-display-name,
 .lx-theme-contrast .lx-grid-row.lx-selected .lx-cell-clickable .lx-empty-person-value {
   color: var(--color-selected);
@@ -642,8 +660,8 @@
   --color-data-grid-foreground-secondary: var(--color-selected);
 }
 
-.lx-theme-contrast .lx-grid-row.lx-selected .lx-flag .small-flag,
-.lx-theme-contrast .lx-grid-row:hover .lx-flag .small-flag {
+.lx-theme-contrast .lx-grid-row.lx-selected .lx-flag-image,
+.lx-theme-contrast .lx-grid-row:hover .lx-flag-image {
   border-color: var(--contrast-background);
 }
 
@@ -659,7 +677,7 @@
 .lx-theme-contrast .lx-data-grid-wrapper .lx-grid-row:hover .lx-cell-clickable .lx-empty-person-value,
 .lx-theme-contrast .lx-data-grid-wrapper .lx-grid-row:hover .lx-cell-clickable > span,
 .lx-data-grid-wrapper .lx-grid-row:hover .lx-person-display-name,
-.lx-data-grid-wrapper .lx-grid-row:hover .flag-column span,
+.lx-data-grid-wrapper .lx-grid-row:hover .lx-flag,
 .lx-data-grid-wrapper .lx-grid-row:hover .lx-cell {
   color: var(--color-data-grid-foreground-hover);
 }
@@ -732,7 +750,7 @@
 }
 
 .lx-data-grid-wrapper .lx-data-grid .lx-cell-clickable > span,
-.lx-data-grid-wrapper .lx-data-grid .lx-cell-clickable .flag-column span,
+.lx-data-grid-wrapper .lx-data-grid .lx-cell-clickable .lx-flag,
 .lx-data-grid-wrapper .lx-data-grid .lx-cell-clickable .lx-person-display-name,
 .lx-data-grid-wrapper .lx-data-grid .lx-cell-clickable .lx-empty-person-value,
 .lx-data-grid-wrapper .lx-appendable-list .lx-appendable-list-item .lx-row.lx-cell-clickable .lx-vertical,
@@ -908,27 +926,9 @@
   width: fit-content;
 }
 
-.lx-data-grid .flag-column:not(:has(.lx-flag)) p.lx-data,
 .lx-data-grid .empty-icon-value,
 .lx-data-grid .empty-flag-value {
   margin-left: var(--space-0250);
-}
-
-.flag-column {
-  display: flex;
-  overflow: hidden;
-}
-
-.flag-column > p {
-  margin-left: var(--space-0250);
-}
-
-.lx-data-grid-wrapper .lx-data-grid .flag-column span.lx-data {
-  align-self: center;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  word-wrap: normal;
-  word-break: normal;
 }
 
 .lx-responsive-grid-icons-row .lx-vertical {
@@ -1125,6 +1125,7 @@
 .lx-data-grid .grid-actions-menu:focus .lx-button {
   background: var(--color-data-grid-action-background-focus);
   border-color: var(--color-data-grid-action-border-focus);
+  box-shadow: inset 0 0 0 clamp(0px, calc(var(--data-grid-action-outline-offset) * -1), var(--button-ghost-border-width)) var(--color-data-grid-action-border-focus);
   outline: 2px solid var(--color-focus-background);
 }
 
@@ -1148,12 +1149,19 @@
   fill: var(--color-data-grid-action-icon-hover);
 }
 
+.lx-cell-action .lx-button:focus:hover,
+.grid-actions-menu:focus:hover .lx-button {
+  border-color: var(--color-data-grid-action-border-focus-hover);
+  box-shadow: inset 0 0 0 clamp(0px, calc(var(--data-grid-action-outline-offset) * -1), var(--button-ghost-border-width)) var(--color-data-grid-action-border-focus-hover);
+}
+
 /* Active */
 
 .lx-data-grid .lx-cell-action .lx-button:active,
 .lx-data-grid .grid-actions-menu:active .lx-button {
   background: var(--color-data-grid-action-background-active);
   border-color: var(--color-data-grid-action-border-active);
+  box-shadow: inset 0 0 0 clamp(0px, calc(var(--data-grid-action-outline-offset) * -1), var(--button-ghost-border-width)) var(--color-data-grid-action-border-active);
 }
 
 .lx-data-grid .lx-cell-action .lx-button:active svg,
@@ -1166,6 +1174,7 @@
 .lx-data-grid .lx-cell-action .lx-button.lx-disabled {
   background: var(--color-data-grid-action-background-disabled);
   border-color: var(--color-data-grid-action-border-disabled);
+  box-shadow: none;
 }
 
 .lx-data-grid .lx-cell-action .lx-button.lx-disabled svg {
@@ -1289,6 +1298,7 @@
 .lx-statusbar .lx-dropdown-toggler:focus .lx-button {
   background: var(--color-data-grid-footer-button-background-focus);
   border-color: var(--color-data-grid-footer-button-border-focus);
+  box-shadow: inset 0 0 0 clamp(0px, calc(var(--data-grid-footer-button-outline-offset) * -1), var(--button-ghost-border-width)) var(--color-data-grid-footer-button-border-focus);
   color: var(--color-data-grid-footer-button-text-focus);
   outline: 2px solid var(--color-focus-background);
 }
@@ -1310,12 +1320,19 @@
   fill: var(--color-data-grid-footer-button-icon-hover);
 }
 
+.lx-statusbar .lx-button:focus:hover,
+.lx-statusbar .lx-dropdown-toggler:focus:hover .lx-button {
+  border-color: var(--color-data-grid-footer-button-border-focus-hover);
+  box-shadow: inset 0 0 0 clamp(0px, calc(var(--data-grid-footer-button-outline-offset) * -1), var(--button-ghost-border-width)) var(--color-data-grid-footer-button-border-focus-hover);
+}
+
 /* Active */
 
 .lx-data-grid-wrapper .lx-statusbar .lx-button:active,
-.lx-statusbar .lx-dropdown-toggler:active .lx-button {
+.lx .lx-statusbar .lx-dropdown-toggler:active .lx-button {
   background: var(--color-data-grid-footer-button-background-active);
   border-color: var(--color-data-grid-footer-button-border-active);
+  box-shadow: inset 0 0 0 clamp(0px, calc(var(--data-grid-footer-button-outline-offset) * -1), var(--button-ghost-border-width)) var(--color-data-grid-footer-button-border-active);
   color: var(--color-data-grid-footer-button-text-active);
 }
 
@@ -1326,10 +1343,12 @@
 
 /* Disabled */
 
-.lx-data-grid-wrapper .lx-statusbar .lx-button.lx-disabled {
+.lx-data-grid-wrapper .lx-statusbar .lx-button.lx-disabled,
+.lx-data-grid-wrapper .lx-statusbar .lx-dropdown-toggler .lx-button.lx-disabled {
   background: var(--color-data-grid-footer-button-background-disabled);
   border-color: var(--color-data-grid-footer-button-border-disabled);
   color: var(--color-data-grid-footer-button-text-disabled);
+  box-shadow: none;
 }
 
 .lx-data-grid-wrapper .lx-statusbar .lx-button.lx-disabled svg {
@@ -1385,14 +1404,6 @@
 
 .lx-data-grid-wrapper .lx-appendable-list .lx-data-block-wrapper {
   background: var(--color-data-block-background);
-}
-
-.lx-data-grid-wrapper .lx-data-block-content .flag-column .lx-item-display,
-.lx-data-grid-wrapper .lx-data-block-content .flag-column .lx-item-display .lx-flag {
-  display: flex;
-  gap: var(--space-0500);
-  justify-content: center;
-  align-items: center;
 }
 
 .lx-data-grid-wrapper .lx-appendable-list .lx-row > div.lx-vertical {

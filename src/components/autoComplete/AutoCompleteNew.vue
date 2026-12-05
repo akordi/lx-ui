@@ -6,6 +6,7 @@ import { generateUUID, textSearch } from '@/utils/stringUtils';
 import { clampText, getDisplayTexts, isDefined, isNil } from '@/utils/generalUtils';
 import { logError } from '@/utils/devUtils';
 import useLx from '@/hooks/useLx';
+import usePrintMode from '@/hooks/usePrintMode';
 import LxPopper from '@/components/Popper.vue';
 import LxButton from '@/components/Button.vue';
 import LxIcon from '@/components/Icon.vue';
@@ -175,6 +176,10 @@ const modelEntries = computed(() => {
 const selectedKeys = computed(() => new Set(modelEntries.value.map((entry) => entry.key)));
 const selectedEntry = computed(() => (isMultiple.value ? null : modelEntries.value[0] || null));
 const hasValue = computed(() => modelEntries.value.length > 0);
+
+// On paper selections are listed like LxValuePicker's; a search keeps its text
+const printMode = usePrintMode();
+const printsNameList = computed(() => printMode.value && !isSearchKind.value && hasValue.value);
 
 let typedCommitTimeout = null;
 
@@ -914,6 +919,9 @@ defineExpose({ autoCompleteState, autoCompleteQuery, focus });
           </template>
         </div>
       </template>
+      <ul v-else-if="printsNameList" class="lx-column-read-only-data">
+        <li v-for="entry in modelEntries" :key="entry.key">{{ getName(entry) }}</li>
+      </ul>
       <p v-else class="lx-input-text">{{ selectedNames }}</p>
     </div>
 
@@ -1047,7 +1055,13 @@ defineExpose({ autoCompleteState, autoCompleteQuery, focus });
                     </div>
 
                     <div v-if="shouldShowValue" class="lx-value lx-input-area">
-                      <div>
+                      <ul
+                        v-if="printsNameList && !$slots.customItem"
+                        class="lx-column-read-only-data"
+                      >
+                        <li v-for="entry in modelEntries" :key="entry.key">{{ getName(entry) }}</li>
+                      </ul>
+                      <div v-else>
                         <slot
                           v-if="$slots.customItem && selectedEntry"
                           name="customItem"
@@ -1065,6 +1079,12 @@ defineExpose({ autoCompleteState, autoCompleteQuery, focus });
                         </span>
                         <template v-else>{{ selectedNames }}</template>
                       </div>
+                    </div>
+                    <div
+                      v-else-if="printMode && isSearchKind && query"
+                      class="lx-value lx-input-area"
+                    >
+                      <div>{{ query }}</div>
                     </div>
 
                     <div v-if="shouldShowPlaceholder" class="lx-placeholder lx-input-area">
@@ -1196,9 +1216,9 @@ defineExpose({ autoCompleteState, autoCompleteQuery, focus });
                       v-if="enableAdditionalText"
                       class="lx-empty additional-text lx-aligned-row"
                     >
-                      <LxIcon value="info" />
+                      <LxIcon class="lx-first-line-icon" value="info" />
                       <div class="lx-invisible" aria-hidden="true"></div>
-                      <div>{{ displayTexts.additionalText }}</div>
+                      <div class="lx-first-line-text">{{ displayTexts.additionalText }}</div>
                     </div>
 
                     <div v-if="showSelectAll" class="select-all-wrapper">
@@ -1272,8 +1292,16 @@ defineExpose({ autoCompleteState, autoCompleteQuery, focus });
                           :search-string="query"
                         />
                         <span v-else class="lx-autocomplete-item-content">
-                          <LxIcon v-if="getIcon(entry)" :value="getIcon(entry)" />
-                          <LxSearchableText :value="getName(entry)" :search-string="query" />
+                          <LxIcon
+                            v-if="getIcon(entry)"
+                            class="lx-first-line-icon"
+                            :value="getIcon(entry)"
+                          />
+                          <LxSearchableText
+                            :class="{ 'lx-first-line-text': getIcon(entry) }"
+                            :value="getName(entry)"
+                            :search-string="query"
+                          />
                         </span>
                       </LxCheckbox>
 
@@ -1294,8 +1322,8 @@ defineExpose({ autoCompleteState, autoCompleteQuery, focus });
                           :search-string="query"
                         />
                         <span v-else-if="getIcon(entry)" class="lx-autocomplete-item-content">
-                          <LxIcon :value="getIcon(entry)" />
-                          <span>{{ getName(entry) }}</span>
+                          <LxIcon class="lx-first-line-icon" :value="getIcon(entry)" />
+                          <span class="lx-first-line-text">{{ getName(entry) }}</span>
                         </span>
                         <template v-else>{{ getName(entry) }}</template>
                       </div>
@@ -1326,17 +1354,17 @@ defineExpose({ autoCompleteState, autoCompleteQuery, focus });
                       >
                         <div>
                           <span class="lx-autocomplete-item-content">
-                            <LxIcon value="search" />
-                            <span>{{ searchForText }}</span>
+                            <LxIcon class="lx-first-line-icon" value="search" />
+                            <span class="lx-first-line-text">{{ searchForText }}</span>
                           </span>
                         </div>
                       </div>
                     </div>
 
                     <div v-if="showEmptyMessage" class="lx-empty lx-aligned-row">
-                      <LxIcon value="info" />
+                      <LxIcon class="lx-first-line-icon" value="info" />
                       <div class="lx-invisible" aria-hidden="true"></div>
-                      <div>
+                      <div class="lx-first-line-text">
                         {{ displayTexts.empty }} "<span class="lx-highlighted-item">{{
                           query.toLowerCase()
                         }}</span
@@ -1345,9 +1373,9 @@ defineExpose({ autoCompleteState, autoCompleteQuery, focus });
                     </div>
 
                     <div v-if="showMinLengthMessage" class="lx-empty lx-aligned-row">
-                      <LxIcon value="info" />
+                      <LxIcon class="lx-first-line-icon" value="info" />
                       <div class="lx-invisible" aria-hidden="true"></div>
-                      <div>{{ minLengthText }}</div>
+                      <div class="lx-first-line-text">{{ minLengthText }}</div>
                     </div>
                   </div>
                 </transition>

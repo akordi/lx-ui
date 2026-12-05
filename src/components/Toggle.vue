@@ -7,6 +7,7 @@ import LxInfoWrapper from '@/components/InfoWrapper.vue';
 import { formatValueBool } from '@/utils/format/value';
 import { clampText, getDisplayTexts, isDefined, isNil } from '@/utils/generalUtils';
 import { useBuilderRegistration } from '@/utils/builderUtils';
+import usePrintMode from '@/hooks/usePrintMode';
 
 const props = defineProps({
   id: { type: String, default: () => generateUUID() },
@@ -45,6 +46,9 @@ const slots = useSlots();
 const emits = defineEmits(['update:modelValue']);
 
 const internalModel = ref(props.modelValue);
+
+const printMode = usePrintMode();
+const innerReadOnly = computed(() => props.readOnly || printMode.value);
 
 const model = computed({
   get() {
@@ -134,7 +138,7 @@ watch(model, () => {
 });
 
 watch(
-  () => props.readOnly,
+  () => innerReadOnly.value,
   () => {
     nextTick(() => {
       checkModelState();
@@ -165,7 +169,7 @@ const dataState = computed(() =>
 
 <template>
   <div class="lx-field-wrapper" :data-id="id" data-component="lx-toggle" :data-state="dataState">
-    <div v-if="readOnly" class="lx-toggle-label-wrapper lx-toggle-read-only">
+    <div v-if="innerReadOnly" class="lx-toggle-label-wrapper lx-toggle-read-only">
       <span
         class="lx-toggle-text"
         v-if="!$slots.on && !$slots.off && !$slots.indeterminate && !$slots.default"
@@ -238,7 +242,11 @@ const dataState = computed(() =>
       <!-- it's fine, because key events are being caught by the input above, clicks aren't -->
       <!-- eslint-disable-next-line vuejs-accessibility/click-events-have-key-events-->
       <div class="lx-toggle-label-wrapper" @click.stop.prevent="toggleValue">
-        <div class="lx-toggle-appearance" role="presentation">
+        <div
+          class="lx-toggle-appearance"
+          :class="{ 'lx-first-line-icon': size !== 's' && hasSlots }"
+          role="presentation"
+        >
           <LxIcon
             v-if="internalModel && size === 'm'"
             customClass="lx-toggle-checkmark"
@@ -248,7 +256,7 @@ const dataState = computed(() =>
           <span class="lx-toggle-thumb" />
         </div>
 
-        <label class="lx-toggle-text" v-if="size !== 's' && hasSlots" :for="id">
+        <label class="lx-toggle-text lx-first-line-text" v-if="size !== 's' && hasSlots" :for="id">
           <span v-show="!$slots.on && !$slots.off && !$slots.indeterminate"> <slot /> </span>
           <span v-show="internalModel === null">
             <slot name="indeterminate" />

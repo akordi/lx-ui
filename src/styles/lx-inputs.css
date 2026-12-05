@@ -79,7 +79,7 @@
 /******/
 
 .lx .lx-override.lx-layout input:where(:not([type='checkbox']):not([type='radio']):not([type='submit']):not([type='reset']):not([type='button']):not([type='file']):not([type='range']):not([type='color']):not([type='image']):not(.lx-input-area)),
-.lx .lx-override.lx-layout textarea:where(:not(.lx-input-area)) {
+.lx-override.lx-layout textarea:not(.lx-input-area) {
   display: grid;
   align-items: center;
   height: var(--input-height);
@@ -191,6 +191,8 @@
 }
 
 .lx-empty {
+  --first-line-icon-size: var(--popover-item-icon-size);
+
   padding: var(--popover-item-padding-s);
   min-height: var(--row-size-dynamic);
   line-height: var(--popover-item-text-line-height);
@@ -323,8 +325,7 @@
 .lx-text-input.lx-search-input::placeholder,
 .lx-dropdown-default-data.dropdown-multiple,
 .lx-autocomplete-default-panel .lx-placeholder,
-.lx-rotator .lx-rotator-set .lx-rotator-tag > p,
-.lx-autocomplete-default-panel .lx-value .lx-item-display > p {
+.lx-rotator .lx-rotator-set .lx-rotator-tag > p {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -815,6 +816,7 @@
 .lx .lx-override.lx-layout textarea[disabled] {
   color: var(--color-input-text-disabled);
   background: var(--color-input-background-disabled);
+  --color-flag-text: var(--color-input-text-disabled);
   cursor: not-allowed;
 }
 
@@ -1145,46 +1147,6 @@ h2.lx-section-header + p.lx-invalidation-message,
 
 :disabled::placeholder {
   color: var(--color-placeholder-disabled);
-}
-
-/*** LxFlag styles ***/
-
-.lx-flag {
-  display: flex;
-}
-
-.lx-field-wrapper p.lx-data .lx-item-display .lx-flag {
-  margin-top: var(--space-0);
-}
-
-.lx-flag .flag {
-  box-sizing: content-box;
-}
-
-.lx-flag .big-flag {
-  border: var(--border-width-1) solid var(--color-chrome);
-}
-
-.lx .lx-flag .normal-flag {
-  margin: calc(var(--space-0500) * -1);
-  border: var(--border-width-2) solid var(--color-chrome);
-}
-
-.lx-flag .small-flag {
-  border: var(--border-width-4) solid var(--color-chrome);
-  transform: scale(0.3125);
-  -webkit-transform: scale(0.3125);
-}
-
-.lx-item-display .lx-data {
-  line-height: 1.1em;
-}
-
-.lx-field-wrapper .lx-item-display .lx-data {
-  font-weight: var(--font-weight);
-  height: auto;
-  overflow: hidden;
-  text-overflow: ellipsis;
 }
 
 .lx-number-input-helper-wrapper {
@@ -1766,6 +1728,11 @@ h2.lx-section-header + p.lx-invalidation-message,
   background-color: var(--color-yellow-20);
 }
 
+.lx-markdown-text-area-wrapper .placeholder-teal,
+.lx-markdown-tag-item .placeholder-teal {
+  background-color: var(--color-teal-20);
+}
+
 .lx-markdown-text-area-wrapper .placeholder-label,
 .lx-markdown-tag-item .placeholder-label {
   background-color: var(--color-label-20);
@@ -1788,7 +1755,6 @@ h2.lx-section-header + p.lx-invalidation-message,
 
 .lx-value-picker-item label:not(:has(.lx-state)),
 .lx-value-picker-item .lx-state > .lx-state-text,
-.lx-value-picker-item .lx-item-display > .lx-data,
 .lx-value-picker-item label > p,
 .lx-value-picker-item label > div {
   overflow: hidden;
@@ -1860,12 +1826,10 @@ h2.lx-section-header + p.lx-invalidation-message,
   fill: var(--color-input-icon);
 }
 
-.lx-autocomplete-default .lx-autocomplete .lx-value .lx-item-display {
-  overflow: hidden;
-}
-
 .lx .lx-input-wrapper .lx-value .lx-autocomplete-item-content > svg {
   fill: var(--color-data);
+  width: var(--input-icon-size);
+  height: var(--input-icon-size);
 }
 
 .lx .lx-input-wrapper.lx-disabled .lx-value .lx-autocomplete-item-content > svg {
@@ -1890,7 +1854,7 @@ h2.lx-section-header + p.lx-invalidation-message,
 .lx-autocomplete .lx-autocomplete-default-panel .lx-text-input-wrapper > .lx-value.lx-input-area > div,
 .lx-autocomplete .lx-autocomplete-default-panel .lx-text-input-wrapper > .lx-placeholder.lx-input-area > div {
   white-space: nowrap;
-  overflow-x: hidden;
+  overflow: hidden;
   text-overflow: ellipsis;
   font-size: var(--input-text-font-size);
 }
@@ -2027,6 +1991,7 @@ h2.lx-section-header + p.lx-invalidation-message,
 .lx .lx-input-wrapper > .lx-button:active {
   background: var(--color-input-button-background-active);
   border-color: var(--color-input-button-border-active);
+  box-shadow: inset 0 0 0 clamp(0px, calc(var(--input-button-outline-offset) * -1), var(--button-ghost-border-width)) var(--color-input-button-border-active);
 }
 
 .lx .lx-input-wrapper > .lx-button:active svg {
@@ -2038,6 +2003,7 @@ h2.lx-section-header + p.lx-invalidation-message,
 .lx .lx-input-wrapper > .lx-button.lx-disabled {
   background: var(--color-input-button-background-disabled);
   border-color: var(--color-input-button-border-disabled);
+  box-shadow: none;
 }
 
 .lx .lx-input-wrapper > .lx-button.lx-disabled svg {
@@ -2525,7 +2491,6 @@ h2.lx-section-header + p.lx-invalidation-message,
 
 .lx .lx-file-info-button > .lx-button.lx-button-ghost {
   width: 100%;
-  outline-offset: -2px;
 }
 
 .lx .lx-icon-only-button.lx-icon-only-button > .lx-button {
@@ -2590,6 +2555,10 @@ h2.lx-section-header + p.lx-invalidation-message,
 
 .lx-uploaded-file-preview-wrapper.small-preview .lx-file-preview .lx-button:hover {
   background-color: var(--color-interactive-hover-background);
+}
+
+.lx-uploaded-file-preview-wrapper.small-preview .lx-file-preview .lx-button:active {
+  background-color: var(--color-button-ghost-background-active);
 }
 
 .lx-uploaded-file-preview-wrapper.small-preview > .lx-file-addition-data-wrapper {
@@ -3172,12 +3141,11 @@ h2.lx-section-header + p.lx-invalidation-message,
 
 .lx-text-input-wrapper > .lx-input-flag-wrapper {
   grid-area: tag;
-  padding-left: var(--space-0500);
+  padding-left: var(--space-1000);
 }
 
-.lx-text-input-wrapper .lx-input-flag-wrapper .lx-flag {
-  display: flex;
-  align-items: start;
+.lx-text-input-wrapper .lx-input-flag-wrapper {
+  --flag-height-m: 1rem;
 }
 
 .lx-text-input-wrapper .lx-text-input.lx-phone-input {
@@ -3195,7 +3163,7 @@ h2.lx-section-header + p.lx-invalidation-message,
   left: var(--space-0);
 }
 
-.lx-text-input-wrapper .multiple-flags > .lx-flag:first-child > span {
+.lx-text-input-wrapper .multiple-flags > .lx-flag:first-child .lx-flag-image {
   clip-path: polygon(0 0, 100% 100%, 0 100%);
 }
 
@@ -3205,13 +3173,8 @@ h2.lx-section-header + p.lx-invalidation-message,
   top: var(--space-0);
 }
 
-.lx-text-input-wrapper .multiple-flags > .lx-flag:last-child > span {
+.lx-text-input-wrapper .multiple-flags > .lx-flag:last-child .lx-flag-image {
   clip-path: polygon(0 0, 100% 0%, 100% 100%);
-}
-
-.lx-text-input-wrapper .lx-input-flag-wrapper .lx-flag .flag {
-  scale: 0.8;
-  z-index: 2;
 }
 
 @media (max-width: 300px) {

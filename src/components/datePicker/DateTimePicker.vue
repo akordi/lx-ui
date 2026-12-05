@@ -2,13 +2,19 @@
 import { computed, inject, ref } from 'vue';
 import { lxDateUtils } from '@/utils';
 import useLx from '@/hooks/useLx';
+import usePrintMode from '@/hooks/usePrintMode';
 import { getKindConfig } from '@/components/datePicker/kindConfig';
 import { generateUUID } from '@/utils/stringUtils';
+import {
+  resolveDisplayType,
+  getDisplayTypeColor,
+  isTransitionalDisplayType,
+} from '@/utils/displayTypeUtils';
 import { DATE_VALIDATION_RESULT } from '@/constants';
 import LxDatePicker from '@/components/datePicker/DatePicker.vue';
 import LxDayMonthPicker from '@/components/datePicker/DayMonthPicker.vue';
 import LxEmptyValue from '@/components/EmptyValue.vue';
-import { getDisplayTexts } from '@/utils/generalUtils';
+import { clampText, getDisplayTexts } from '@/utils/generalUtils';
 import { useBuilderRegistration } from '@/utils/builderUtils';
 
 const props = defineProps({
@@ -90,7 +96,9 @@ const textsDefault = {
   specialDatesButton: 'Atvērt notikumus',
   closeSpecialDatesButton: 'Aizvērt notikumus',
   bottomSheetClose: 'Paslēpt paneli',
+  inputManual: 'Ievadīt manuāli',
   scrollUpDown: 'Ritināt uz augšu vai leju',
+  dateFormatMessage: 'Datuma formāts ir diena, mēnesis, gads, atdalīts ar punktu',
   dayPlaceholder: 'dd',
   monthPlaceholder: 'Mēnesis',
   notSelected: 'Nav izvēlēts',
@@ -185,49 +193,31 @@ const modelValueIso = computed(() => {
       props.modelValue?.length !== 5) ||
     (props.modelValue?.length !== 5 && props.kind === 'time')
   ) {
-    res = lxDateUtils.formatJSON(lxDateUtils.parseDate(props.modelValue));
+    const parsed = lxDateUtils.parseDate(props.modelValue);
+    // Values without seconds don't parse as JSON dates; the raw value is still a valid `datetime`
+    res = Number.isNaN(parsed?.getTime?.()) ? props.modelValue : lxDateUtils.formatJSON(parsed);
   } else if (props.kind === 'time') {
     res = lxDateUtils.formatJSON(props.modelValue);
   }
   return res;
 });
 
-const colors = [
-  { id: 'draft', color: 'lx-draft' },
-  { id: 'new', color: 'lx-new' },
-  { id: 'editing', color: 'lx-editing' },
-  { id: 'edited', color: 'lx-edited' },
-  { id: 'disabling', color: 'lx-disabling' },
-  { id: 'inactive', color: 'lx-inactive' },
-  { id: 'finishing', color: 'lx-finishing' },
-  { id: 'finished', color: 'lx-finished' },
-  { id: 'deleting', color: 'lx-deleting' },
-  { id: 'red-full', color: 'lx-red' },
-  { id: 'red', color: 'lx-red' },
-  { id: 'green-full', color: 'lx-green' },
-  { id: 'green', color: 'lx-green' },
-  { id: 'orange-full', color: 'lx-orange' },
-  { id: 'orange', color: 'lx-orange' },
-  { id: 'purple-full', color: 'lx-purple' },
-  { id: 'purple', color: 'lx-purple' },
-  { id: 'blue-full', color: 'lx-blue' },
-  { id: 'blue', color: 'lx-blue' },
-  { id: 'yellow-full', color: 'lx-yellow' },
-  { id: 'yellow', color: 'lx-yellow' },
-  { id: 'black-full', color: 'lx-black' },
-  { id: 'black', color: 'lx-black' },
-];
+function getBarColor(displayType) {
+  // In-progress states keep their own (region-coloured) bar classes
+  if (isTransitionalDisplayType(displayType)) return resolveDisplayType(displayType);
+  const color = getDisplayTypeColor(displayType);
+  return color === 'grey' ? 'inactive' : color;
+}
 
 const attributesComputed = computed(() => {
   const res = [];
   props.specialDates.forEach((element) => {
-    const found = props.dictionary.find((el) => el?.id === element?.category);
+    const found = props.dictionary.find((el) => (el?.id ?? el?.value) === element?.category);
     if (found) {
-      const colorFind = colors.find((el) => el.id === found?.displayType)?.color;
       res.push({
-        barColor: colorFind || 'blue',
+        barColor: `lx-${getBarColor(found.displayType)}`,
         dates: element?.dates,
-        popoverLabel: found?.name,
+        popoverLabel: found.name ?? found.displayName,
       });
     }
   });
@@ -240,6 +230,9 @@ const mode = computed(() => cfg.value.mode);
 // the calendar-based LxDatePicker.
 const isComposite = computed(() => cfg.value.panel === 'composite');
 
+const printMode = usePrintMode();
+const innerReadOnly = computed(() => props.readOnly || printMode.value);
+
 const rowId = inject('rowId', ref(null));
 const labelledBy = computed(() => props.labelId || rowId.value);
 
@@ -248,7 +241,7 @@ useBuilderRegistration('LxDateTimePicker', props, { texts: textsDefault });
 
 <template>
   <div class="lx-field-wrapper" :data-id="id" data-component="lx-date-time-picker">
-    <template v-if="readOnly">
+    <template v-if="innerReadOnly">
       <p class="lx-data" :aria-labelledby="labelledBy">
         <time class="date-time-readonly" :datetime="modelValueIso">
           {{ getName() }}
@@ -258,6 +251,9 @@ useBuilderRegistration('LxDateTimePicker', props, { texts: textsDefault });
           />
         </time>
       </p>
+      <div v-if="printMode && !readOnly && !invalid && helperText" class="lx-helper-text">
+        {{ clampText(helperText) }}
+      </div>
     </template>
 
     <template v-else>
