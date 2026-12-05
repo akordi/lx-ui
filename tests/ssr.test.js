@@ -82,9 +82,14 @@ test('LxShell with hasGlobalSearch renders GlobalSearch under SSR without a brow
 
 // LogoDisplay preloads print logos from an immediate watcher, after awaiting the logo imports.
 // An error there is an unhandled rejection that outlives renderToString, not a setup() throw.
+// The listener is process-wide, so it only counts missing browser globals, as the sweep does.
 test('LxLogoDisplay does not reject asynchronously under SSR', async () => {
   const rejections = [];
-  const onRejection = (reason) => rejections.push(reason);
+  const onRejection = (reason) => {
+    if (reason instanceof ReferenceError && / is not defined$/.test(reason.message)) {
+      rejections.push(reason.message);
+    }
+  };
   process.on('unhandledRejection', onRejection);
   try {
     const { default: LxLogoDisplay } = await import('@/components/LogoDisplay.vue');
