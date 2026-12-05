@@ -16,19 +16,18 @@
 | `--info-box-icon-size`                  | `--notification-icon-size`                                |
 | `--info-box-gap`                        | `--notification-gap`                                      |
 | `--info-box-row-gap`                    | `--notification-row-gap`                                  |
-| `--info-box-content-padding`            | `--notification-content-padding`                          |
 | `--info-box-text-primary-font-size`     | `--notification-text-primary-font-size`                   |
 | `--info-box-text-primary-font-weight`   | `--notification-text-primary-font-weight`                 |
 | `--info-box-text-primary-line-height`   | `--notification-text-primary-line-height`                 |
 | `--info-box-text-secondary-font-size`   | `--notification-text-secondary-font-size`                 |
 | `--info-box-text-secondary-font-weight` | `--notification-text-secondary-font-weight`               |
 | `--info-box-text-secondary-line-height` | `--notification-text-secondary-line-height`               |
-| `--info-box-outline-offset`             | `--space-0`                                               |
+| `--info-box-outline-offset`             | 0px                                                       |
 | `--info-box-button-height`              | `--button-ghost-icon-only-height`                         |
 | `--info-box-button-width`               | `--button-ghost-icon-only-width`                          |
 | `--info-box-button-border`              | `--button-ghost-border`                                   |
 | `--info-box-button-border-radius`       | `--border-radius-0`                                       |
-| `--info-box-button-outline-offset`      | -2px                                                      |
+| `--info-box-button-outline-offset`      | `--button-outline-offset`                                 |
 | `--info-box-button-icon-size`           | `--button-ghost-icon-size`                                |
 
 ## Color
@@ -42,6 +41,7 @@
 | `--color-info-box-icon`                       | `--color-notification-icon`                |
 | `--color-info-box-border-hover`               | `--color-interactive-hover-background`     |
 | `--color-info-box-button-border-focus`        | `--color-button-ghost-border-focus`        |
+| `--color-info-box-button-border-focus-hover`  | `--color-background`                       |
 | `--color-info-box-button-border-hover`        | `--color-button-ghost-border-hover`        |
 | `--color-info-box-button-border-active`       | `--color-button-ghost-border-active`       |
 | `--color-info-box-button-border-disabled`     | `--color-button-ghost-border-disabled`     |

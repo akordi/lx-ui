@@ -24,6 +24,7 @@ import { clampText, getDisplayTexts } from '@/utils/generalUtils';
 import { lxDevUtils } from '@/utils';
 import { DATE_VALIDATION_RESULT } from '@/constants';
 import { useBuilderRegistration } from '@/utils/builderUtils';
+import usePrintMode from '@/hooks/usePrintMode';
 
 const props = defineProps({
   id: { type: String, default: () => generateUUID() },
@@ -96,6 +97,9 @@ const textsDefault = {
   clear: 'Attīrīt',
   clearButton: 'Attīrīt vērtību',
   todayButton: 'Atgriezties uz šodienu',
+  specialDatesButton: 'Atvērt notikumus',
+  closeSpecialDatesButton: 'Aizvērt notikumus',
+  noSpecialDates: 'Šajā mēnesī nav ieplānotu notikumu',
   clearStart: 'Notīrīt sākuma vērtību',
   clearEnd: 'Notīrīt beigu vērtību',
   next: 'Nākamais',
@@ -115,6 +119,8 @@ const textsDefault = {
   dateFormatMessage: 'Datuma formāts ir diena, mēnesis, gads, atdalīts ar punktu',
   selectedStartDate: 'Izvēlēts sākuma datums',
   scrollUpDown: 'Ritināt uz augšu vai leju',
+  bottomSheetClose: 'Paslēpt paneli',
+  inputManual: 'Ievadīt manuāli',
   helperTextLabel: 'Papildinformācija',
 };
 
@@ -326,6 +332,8 @@ function getQuarterModel() {
   };
 }
 
+const printMode = usePrintMode();
+
 const model = computed({
   get() {
     if (props.kind === 'month') {
@@ -534,16 +542,21 @@ useBuilderRegistration('LxDateTimeRange', props, { texts: textsDefault });
     :data-id="id"
     data-component="lx-date-time-range-picker"
   >
-    <p v-if="readOnly" class="lx-data" :aria-labelledby="labelledBy">
-      <LxEmptyValue
-        v-if="!startDate && !endDate"
-        :texts="{ emptyValue: displayTexts.emptyValue }"
-      />
-      <span v-else>
-        <time :datetime="startDate">{{ getNameStart() }}</time
-        >–<time :datetime="endDate">{{ getNameEnd() }}</time>
-      </span>
-    </p>
+    <template v-if="readOnly || printMode">
+      <p class="lx-data" :class="{ 'lx-date-time-range': printMode }" :aria-labelledby="labelledBy">
+        <LxEmptyValue
+          v-if="!startDate && !endDate"
+          :texts="{ emptyValue: displayTexts.emptyValue }"
+        />
+        <span v-else>
+          <time :datetime="startDate">{{ getNameStart() }}</time
+          >–<time :datetime="endDate">{{ getNameEnd() }}</time>
+        </span>
+      </p>
+      <div v-if="printMode && !readOnly && !invalid && helperText" class="lx-helper-text">
+        {{ clampText(helperText) }}
+      </div>
+    </template>
     <template v-else>
       <div
         class="lx-date-time-picker-wrapper lx-date-time-range-wrapper"

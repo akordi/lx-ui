@@ -19,8 +19,9 @@ import {
 } from '@vueuse/core';
 
 import { logError } from '@/utils/devUtils';
-import { getCategoryClass } from '@/utils/decorationUtils';
+import { getCategoryClass } from '@/utils/displayTypeUtils';
 import useLx from '@/hooks/useLx';
+import usePrintMode, { PRINT_AREA_WIDTH_REM } from '@/hooks/usePrintMode';
 import useScrollVirtualizer, {
   extractVirtualRangeWithPinned,
   resolveVirtualizerScrollParent,
@@ -43,7 +44,7 @@ import LxEmptyValue from '@/components/EmptyValue.vue';
 import LxRating from '@/components/Rating.vue';
 import LxInfoWrapper from '@/components/InfoWrapper.vue';
 import LxFlag from '@/components/Flag.vue';
-import LxFlagItemDisplay from '@/components/itemDisplay/FlagItemDisplay.vue';
+import { loadCountryFormatter } from '@/utils/countryNameLoader';
 import LxEmptyState from '@/components/EmptyState.vue';
 import LxAppendableList from '@/components/forms/AppendableList.vue';
 import LxRow from '@/components/forms/Row.vue';
@@ -315,7 +316,7 @@ let scrollCompensationRaf = null;
 
 const { width, height } = useWindowSize();
 
-const isResponsiveLayout = computed(() => width.value <= 800);
+const printMode = usePrintMode();
 
 function getRowCategoryClass(row) {
   const category = row?.[props.categoryAttribute];
@@ -484,6 +485,39 @@ const columnsComputed = computed(() => {
   });
   return ret;
 });
+
+// Paper isn't interactive, so columns can be narrower than on screen
+const PRINT_COLUMN_MIN_WIDTHS_REM = { xs: 3, s: 5, m: 8, l: 12, xl: 18 };
+const PRINT_COLUMN_DEFAULT_MIN_WIDTH_REM = 8;
+
+const printFitsTable = computed(() => {
+  const minWidth = (columnsComputed.value || [])
+    .filter((col) => props.showAllColumns || col.kind !== 'extra')
+    .reduce(
+      (sum, col) =>
+        sum + (PRINT_COLUMN_MIN_WIDTHS_REM[col.size] ?? PRINT_COLUMN_DEFAULT_MIN_WIDTH_REM),
+      0
+    );
+  return minWidth <= PRINT_AREA_WIDTH_REM;
+});
+
+const isResponsiveLayout = computed(
+  () => width.value <= 800 || (printMode.value && !printFitsTable.value)
+);
+
+// Expanders standing in for a printed table print open; a narrow screen's keep their state
+const printFallsBackFromTable = computed(
+  () => printMode.value && !printFitsTable.value && width.value > 800
+);
+
+// Printed expanders create their flags at print time, too late for a lazy load
+watch(
+  () => columnsComputed.value?.some((col) => col?.type === 'flag' || col?.type === 'country'),
+  (hasFlags) => {
+    if (hasFlags) loadCountryFormatter();
+  },
+  { immediate: true }
+);
 
 function isValueEmpty(value) {
   return value === null || value === undefined || value === '';
@@ -919,6 +953,14 @@ function isValidString(value) {
   return value && value.trim() !== '';
 }
 
+function hasFlagValue(value) {
+  if (typeof value === 'string') return !!isValidString(value);
+  if (value && typeof value === 'object') {
+    return !!(isValidString(String(value.id ?? '')) || isValidString(String(value.name ?? '')));
+  }
+  return false;
+}
+
 function isNonEmptyString(value) {
   return typeof value === 'string' && isValidString(value);
 }
@@ -1348,9 +1390,11 @@ const rowsWithVirtualKey = computed(() => {
 });
 
 // Off in responsive layout, where hidden zero-height rows would mount every row.
+// Print needs every row in the document, not only the ones in view
 const wantsDataGridVirtualization = computed(
   () =>
     props.hasVirtualization &&
+    !printMode.value &&
     !props.loading &&
     rows.value.length > 0 &&
     isDataGridLayoutVisible.value &&
@@ -1429,7 +1473,7 @@ const displayedRows = computed(() => {
 
   // Virtualization opted in but not yet initialized: render nothing instead of
   // mounting every item just to discard it once the virtualizer activates.
-  if (props.hasVirtualization) {
+  if (props.hasVirtualization && !printMode.value) {
     return [];
   }
 
@@ -1502,6 +1546,12 @@ const itemsLabel = computed(() => {
     label = displayTexts.value.items.endingWith1;
   }
   return `${numDisplay} ${label}`;
+});
+
+const responsiveRows = computed(() => {
+  if (!printMode.value || !selectedRows.value.length) return rows.value;
+  const selectedIds = new Set(selectedRows.value.map(String));
+  return rows.value.filter((row) => selectedIds.has(String(row[props.idAttribute])));
 });
 
 const selectedLabel = computed(() => {
@@ -1671,8 +1721,9 @@ function updateGridTemplateColumns() {
   let actionColumnWidth = '0px';
   let selectingColumnWidth = '0px';
 
-  const needsActionColumn = hasActionButtons.value;
-  const needsSelectingColumn = showSelecting.value;
+  // Action and selection cells aren't printed, so their tracks would shift the other cells
+  const needsActionColumn = hasActionButtons.value && !printMode.value;
+  const needsSelectingColumn = showSelecting.value && !printMode.value;
 
   if (lxElement && (needsActionColumn || needsSelectingColumn)) {
     const { actionWidthRem, horizontalPaddingRem, gapRem } = getActionColumnVars();
@@ -1824,7 +1875,13 @@ watch(showSelecting, (isSelecting) => {
 });
 
 watch(
-  [columnsComputed, () => hasActionButtons.value, () => props.showAllColumns, showSelecting],
+  [
+    columnsComputed,
+    () => hasActionButtons.value,
+    () => props.showAllColumns,
+    showSelecting,
+    printMode,
+  ],
   () => {
     updateGridTemplateColumns();
     nextTick(() => {
@@ -1868,7 +1925,7 @@ watch([rows, () => props.loading], async () => {
   scheduleFrame(() => remeasureRenderedDataGridRows());
 });
 
-watch([width, height, containerSize.width], async () => {
+watch([width, height, containerSize.width, printMode], async () => {
   await nextTick();
   syncDataGridLayoutVisibility();
   syncColumnWidths();
@@ -2119,6 +2176,14 @@ const stickyToolbarAdditionalHeight = computed(() => {
   )}px - var(--row-size));`;
 });
 
+const dataState = computed(() =>
+  JSON.stringify({
+    hasSelecting: showSelecting.value,
+    selectionKind: props.selectionKind,
+    layout: isResponsiveLayout.value ? 'list' : 'table',
+  })
+);
+
 useBuilderRegistration('LxDataGrid', props, { texts: textsDefault });
 
 defineExpose({ cancelSelection, selectRows, sortBy });
@@ -2127,6 +2192,8 @@ defineExpose({ cancelSelection, selectRows, sortBy });
   <div
     ref="dataGridWrapperRef"
     :data-id="id"
+    data-component="lx-data-grid"
+    :data-state="dataState"
     class="lx-data-grid-wrapper"
     :style="`${topOutOfBounds} ${fullBleedMargin} ${stickyToolbarAdditionalHeight}`"
     :class="[
@@ -2193,7 +2260,10 @@ defineExpose({ cancelSelection, selectRows, sortBy });
           name="leftToolbar"
         />
 
-        <p v-if="hasSelecting && selectedRows && selectedRows.length !== 0">
+        <p
+          v-if="hasSelecting && selectedRows && selectedRows.length !== 0"
+          class="lx-selection-status"
+        >
           {{ selectedLabel }}
         </p>
       </template>
@@ -2228,6 +2298,7 @@ defineExpose({ cancelSelection, selectRows, sortBy });
             v-if="selectionActionsResolved?.length > 0 && !hasSingleSelectionAction"
           >
             <LxDropDownMenu
+              :id="`${id}-selection-actions-menu`"
               :actionDefinitions="selectionActionDefinitions"
               :actionGroupDefinitions="selectionActionGroupDefinitions"
               :disabled="isDisabled"
@@ -2366,6 +2437,7 @@ defineExpose({ cancelSelection, selectRows, sortBy });
             <div
               v-for="(col, colIndex) in gridColumnsDisplay"
               :key="col.id"
+              :data-col-id="col.id"
               class="lx-cell-header"
               role="columnheader"
               :aria-sort="getAriaSorting(sortedColumns[col.id])"
@@ -2477,6 +2549,7 @@ defineExpose({ cancelSelection, selectRows, sortBy });
                 v-for="(col, colIndex) in gridColumnsDisplay"
                 :key="col.id"
                 v-memo="[row, col, gridActiveRow, gridActiveCol, gridActiveItem, isDisabled]"
+                :data-col-id="col.id"
                 class="lx-cell"
                 role="cell"
                 :tabindex="
@@ -2684,31 +2757,17 @@ defineExpose({ cancelSelection, selectRows, sortBy });
                 </template>
 
                 <template v-if="col.type === 'flag' || col.type === 'country'">
-                  <div
-                    class="flag-column"
-                    v-if="
-                      typeof row[col.attributeName] === 'string' &&
-                      isValidString(row[col.attributeName])
+                  <LxFlag
+                    v-if="hasFlagValue(row[col.attributeName])"
+                    size="s"
+                    :value="row[col.attributeName]"
+                    :locale="locale"
+                    :meaningful="
+                      typeof row[col.attributeName] === 'object'
+                        ? !!row[col.attributeName]?.meaningful
+                        : true
                     "
-                  >
-                    <LxFlag
-                      size="s"
-                      :value="row[col.attributeName]"
-                      :locale="locale"
-                      :meaningful="row[col.attributeName]?.meaningful || true"
-                    />
-                  </div>
-
-                  <div class="flag-column" v-else-if="typeof row[col.attributeName] === 'object'">
-                    <LxFlagItemDisplay
-                      :value="row[col.attributeName]"
-                      nameAttribute="name"
-                      idAttribute="id"
-                      :locale="locale"
-                      :meaningful="row[col.attributeName]?.meaningful || false"
-                      :texts="{ emptyValue: displayTexts.emptyValue }"
-                    />
-                  </div>
+                  />
                   <LxEmptyValue
                     class="empty-flag-value"
                     v-else
@@ -2998,6 +3057,7 @@ defineExpose({ cancelSelection, selectRows, sortBy });
                   />
 
                   <LxDropDownMenu
+                    :id="`${id}-${row[idAttribute]}-actions-menu`"
                     :ref="dropDownMenuRefFor(rowKey)"
                     placement="bottom-end"
                     :disabled="isDisabled"
@@ -3081,7 +3141,8 @@ defineExpose({ cancelSelection, selectRows, sortBy });
 
       <LxAppendableList
         v-if="isResponsiveLayout"
-        :modelValue="rows"
+        :id="`${id}-list`"
+        :modelValue="responsiveRows"
         :hasVirtualization="hasVirtualization"
         :expandable="true"
         :nameAttribute="primaryColumnDisplayAttribute()"
@@ -3094,7 +3155,7 @@ defineExpose({ cancelSelection, selectRows, sortBy });
         :actionGroupDefinitions="actionGroupDefinitions"
         :uppercase="false"
         :columnCount="2"
-        :defaultExpanded="false"
+        :defaultExpanded="printFallsBackFromTable"
         :idAttribute="idAttribute"
         v-model:selectedValues="selectedRowsRaw"
         @actionClick="(val, item) => handleActionClick(val, item, actionAdditionalParameter)"
@@ -3110,6 +3171,7 @@ defineExpose({ cancelSelection, selectRows, sortBy });
               :label="col.name"
               v-for="col in columnsComputed?.filter((col) => col.type !== 'icon')"
               :key="col.id"
+              :data-col-id="col.id"
               columnSpan="2"
               :class="[
                 {
@@ -3217,24 +3279,12 @@ defineExpose({ cancelSelection, selectRows, sortBy });
               />
 
               <template v-if="col.type === 'flag' || col.type === 'country'">
-                <div
-                  class="flag-column"
-                  v-if="
-                    typeof item[col.attributeName] === 'string' &&
-                    item[col.attributeName].trim() !== ''
-                  "
-                >
-                  <LxFlag size="s" :value="item[col.attributeName]" :locale="locale" />
-                </div>
-
-                <div class="flag-column" v-else-if="typeof item[col.attributeName] === 'object'">
-                  <LxFlagItemDisplay
-                    :value="item[col.attributeName]"
-                    nameAttribute="name"
-                    idAttribute="id"
-                    :texts="{ emptyValue: displayTexts.emptyValue }"
-                  />
-                </div>
+                <LxFlag
+                  v-if="hasFlagValue(item[col.attributeName])"
+                  size="s"
+                  :value="item[col.attributeName]"
+                  :locale="locale"
+                />
                 <LxEmptyValue
                   class="empty-flag-value"
                   v-else
@@ -3305,6 +3355,7 @@ defineExpose({ cancelSelection, selectRows, sortBy });
               <div
                 v-for="col in visibleIconColumns"
                 :key="col.id"
+                :data-col-id="col.id"
                 :class="[
                   {
                     'lx-cell-clickable': col.kind === 'clickable',
@@ -3435,7 +3486,7 @@ defineExpose({ cancelSelection, selectRows, sortBy });
           v-if="hasPaging && showItemsCountSelector && !loading"
         >
           <span> {{ displayTexts.itemsPerPage }}</span>
-          <LxDropDownMenu :disabled="isDisabled">
+          <LxDropDownMenu :id="`${id}-items-per-page-menu`" :disabled="isDisabled">
             <LxButton
               :id="`${id}-items-per-page-button`"
               :label="itemsPerPage.toString()"

@@ -115,6 +115,8 @@ const textsDefault = {
   transparency: 'Caurspīdīgums',
   fonts: 'Iekārtas fonti',
   touchMode: 'Skārienvadība',
+  hotkeys: 'Īsinājumtaustiņi',
+  hotkeysList: 'Īsinājumtaustiņu saraksts',
   customizeSettings: 'Pielāgot iestatījumus',
   accessibilityTools: 'Piekļūstamības rīki',
   reduceMotionOff: 'Nē',
@@ -125,6 +127,8 @@ const textsDefault = {
   systemFontsOn: 'Jā',
   touchModeOff: 'Nē',
   touchModeOn: 'Jā',
+  hotkeysOff: 'Nē',
+  hotkeysOn: 'Jā',
   showAllLabel: 'Vairāk',
   megaMenuTitle: 'Lietotnes',
   userMenuTitle: 'Lietotāja izvēlne',
@@ -507,6 +511,7 @@ const hasHiddenHeaderButtons = computed(() =>
         "
         ref="navToggleRef"
         id="nav-toggle"
+        customClass="lx-nav-header-button"
         :icon="navBarSwitch ? 'menu' : 'close'"
         variant="icon-only"
         :label="navBarSwitch ? displayTexts.openNavbar : displayTexts.close"
@@ -517,7 +522,7 @@ const hasHiddenHeaderButtons = computed(() =>
       <div
         ref="mainButtonRef"
         id="lx-header-main-button"
-        class="lx-main-button"
+        class="lx-main-button lx-nav-header-button"
         :class="[{ 'lx-nav-bar-hidden': !hideNavBar }]"
         tabindex="0"
         role="button"
@@ -566,6 +571,7 @@ const hasHiddenHeaderButtons = computed(() =>
           v-if="showBackButton"
           icon="back"
           kind="ghost"
+          customClass="lx-nav-header-button"
           variant="icon-only"
           :label="goBackLabel"
           :disabled="y <= 140 || !headerActionsVisibility.showGoBackButton"
@@ -665,6 +671,7 @@ const hasHiddenHeaderButtons = computed(() =>
         v-if="!hideNavBar"
         ref="navToggleRef"
         id="nav-toggle"
+        customClass="lx-nav-header-button"
         :icon="navBarSwitch ? 'menu' : 'close'"
         variant="icon-only"
         :label="navBarSwitch ? displayTexts.openNavbar : displayTexts.close"

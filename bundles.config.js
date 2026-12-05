@@ -47,6 +47,7 @@ export const commonStyles = [
   'lx-toggles',
   'lx-content-switchers',
   'lx-badges',
+  'lx-flags',
   'lx-info-boxes',
   'lx-popovers',
   'lx-toolbars',
@@ -54,6 +55,8 @@ export const commonStyles = [
   'lx-chats',
   'lx-value-pickers',
   // add new style file names here (without .css extension)
+  // must stay last - print overrides
+  'lx-print',
 ];
 
 // Bundle-specific styles (combined with commonStyles)

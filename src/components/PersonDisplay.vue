@@ -9,6 +9,7 @@ import { getDisplayTexts } from '@/utils/generalUtils';
 import { generateUUID } from '@/utils/stringUtils';
 import useLx from '@/hooks/useLx';
 import { useBuilderRegistration } from '@/utils/builderUtils';
+import usePrintMode from '@/hooks/usePrintMode';
 
 const props = defineProps({
   id: { type: String, default: () => generateUUID() },
@@ -305,6 +306,8 @@ function scrollIntoView({ behavior, block, container, inline }) {
 useBuilderRegistration('LxPersonDisplay', props);
 
 defineExpose({ focus, scrollIntoView });
+
+const printMode = usePrintMode();
 </script>
 <template>
   <div class="lx-person-display-wrapper" :data-id="id" data-component="lx-person-display">
@@ -321,15 +324,14 @@ defineExpose({ focus, scrollIntoView });
       :id="id"
       :label="ariaLabel"
       :customRole
-      :class="showMultiple ? 'lx-aligned-row lx-aligned-row-4 lx-aligned-row-inverse' : ''"
       :focusable="focusable"
     >
       <div
         v-if="!showMultiple"
         class="lx-person-display lx-aligned-row"
         :class="[
-          { 'lx-person-display-s lx-aligned-row-3 lx-aligned-row-inverse': size === 's' },
-          { 'lx-aligned-row-6 lx-aligned-row-inverse': size === 'm' },
+          { 'lx-person-display-s': size === 's' },
+          { 'lx-person-display-m': size === 'm' },
           { 'lx-person-display-l': size === 'l' },
           { 'lx-icon-only': variant === 'icon-only' },
         ]"
@@ -368,11 +370,14 @@ defineExpose({ focus, scrollIntoView });
         </div>
 
         <template v-if="!name && description && size !== 'l' && variant !== 'icon-only'">
-          <LxEmptyValue :texts="{ emptyValue: displayTexts.emptyValue }" />
+          <LxEmptyValue
+            class="lx-first-line-text"
+            :texts="{ emptyValue: displayTexts.emptyValue }"
+          />
         </template>
 
         <template v-if="variant !== 'icon-only'">
-          <p class="lx-data lx-person-display-name">
+          <p class="lx-data lx-person-display-name" :class="{ 'lx-first-line-text': size !== 'l' }">
             {{ name }}
           </p>
           <p v-if="showDescription" class="lx-description">
@@ -485,5 +490,25 @@ defineExpose({ focus, scrollIntoView });
         </template>
       </template>
     </LxInfoWrapper>
+
+    <div v-if="printMode" class="lx-print">
+      <template v-if="showMultiple">
+        <p v-for="i in tooltipItems.slice(0, 10)" :key="i" class="lx-data">
+          <span v-if="(i.firstName && i.lastName) || i.name" class="lx-person-display-name">
+            {{ formatName(i) }}
+          </span>
+          <span v-if="((i.firstName && i.lastName) || i.name) && i.description">; </span>
+          <span v-if="i.description" class="lx-description">{{ i.description }}</span>
+        </p>
+        <p v-if="filteredValues.length > 10" class="lx-data">+ {{ filteredValues.length - 10 }}</p>
+      </template>
+      <p v-else class="lx-data">
+        <span v-if="name" class="lx-data lx-person-display-name">
+          {{ name }}
+        </span>
+        <span v-if="name && description">; </span>
+        <span v-if="description" class="lx-description">{{ description }}</span>
+      </p>
+    </div>
   </div>
 </template>

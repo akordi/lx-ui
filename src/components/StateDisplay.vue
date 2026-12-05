@@ -5,6 +5,7 @@ import LxEmptyValue from '@/components/EmptyValue.vue';
 import { getDisplayTexts } from '@/utils/generalUtils';
 import { generateUUID } from '@/utils/stringUtils';
 import { useBuilderRegistration } from '@/utils/builderUtils';
+import { isOutlinedDisplayType } from '@/utils/displayTypeUtils';
 
 const props = defineProps({
   id: { type: String, default: () => generateUUID() },
@@ -27,23 +28,7 @@ const textsDefault = {
   emptyValue: 'Nav norādīts',
 };
 
-const displayTexts = computed(() => getDisplayTexts(props.texts, textsDefault));
-
-const outlineTypes = new Set([
-  'draft',
-  'editing',
-  'finishing',
-  'disabling',
-  'deleting',
-  'red',
-  'green',
-  'blue',
-  'black',
-  'purple',
-  'orange',
-  'yellow',
-  'teal',
-]);
+const displayTexts = computed(() => getDisplayTexts(props.texts, textsDefault, 'LxStateDisplay'));
 
 const availableIcons = new Set([
   'draft',
@@ -104,7 +89,9 @@ function getCustomStatusIcon(options, displayType) {
   const numIcon = numDictionary[options?.num];
 
   if (numIcon) {
-    return outlineTypes.has(displayType) ? `status-${numIcon}-outline` : `status-${numIcon}-filled`;
+    return isOutlinedDisplayType(displayType)
+      ? `status-${numIcon}-outline`
+      : `status-${numIcon}-filled`;
   }
   return 'status-default';
 }
@@ -112,7 +99,7 @@ function getCustomStatusIcon(options, displayType) {
 // Shapes are drawn as icons so their size stays predictable across browsers
 function getShapeIcon(displayShape, displayType) {
   const shape = displayShape === 'diamond' ? 'diamond' : 'circle';
-  return outlineTypes.has(displayType) ? `status-${shape}-outline` : `status-${shape}-filled`;
+  return isOutlinedDisplayType(displayType) ? `status-${shape}-outline` : `status-${shape}-filled`;
 }
 
 const isIconOnly = computed(() => !String(definition.value?.displayName ?? '').trim());
@@ -151,12 +138,14 @@ useBuilderRegistration('LxStateDisplay', props);
     :id="id"
   >
     <LxIcon
-      class="lx-state-icon"
+      class="lx-state-icon lx-first-line-icon"
       :value="stateIcon"
       :title="definition?.title"
       :iconSet="definition?.iconSet"
     />
-    <div v-if="!isIconOnly" class="lx-state-text">{{ definition?.displayName }}</div>
+    <div v-if="!isIconOnly" class="lx-state-text lx-first-line-text">
+      {{ definition?.displayName }}
+    </div>
   </div>
   <LxEmptyValue v-else :id="id" :texts="{ emptyValue: displayTexts.emptyValue }" />
 </template>

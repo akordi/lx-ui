@@ -27,13 +27,18 @@
   "type": "module",
   "exports": {
     ".": {
-      "types": "./dist/akordi-lx-ui.d.ts",
-      "import": "./dist/akordi-lx-ui.esm.js",
-      "require": "./dist/akordi-lx-ui.umd.js"
+      "import": {
+        "types": "./dist/akordi-lx-ui.d.ts",
+        "default": "./dist/akordi-lx-ui.esm.js"
+      },
+      "require": {
+        "types": "./dist/akordi-lx-ui.d.cts",
+        "default": "./dist/akordi-lx-ui.umd.js"
+      }
     },
     "./vite": {
-      "import": "./dist/vite/akordi-lx-ui-vite.es.js",
-      "types": "./dist/types/vite/index.d.ts"
+      "types": "./dist/types/vite/index.d.ts",
+      "import": "./dist/vite/akordi-lx-ui-vite.es.js"
     },
     "./dist/styles/*": "./dist/styles/*",
     "./dist/bundles/*": "./dist/bundles/*",
@@ -115,8 +120,8 @@
   "overrides": {
     "markdown-it": "15.0.3",
     "follow-redirects": "1.16.2",
-    "glob": "14.0.3",
-    "minimatch": "11.0.4"
+    "glob": "14.0.6",
+    "minimatch": "11.0.8"
   },
   "peerDependencies": {
     "vue": "^3.5.17"

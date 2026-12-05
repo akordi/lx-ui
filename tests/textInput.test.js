@@ -16,7 +16,7 @@ beforeAll(() => import('@/components/autoComplete/AutoCompleteNew.vue'), 30000);
 // separate chunk), so poll for the label instead of asserting straight after mount.
 function expectFlagLabels(...expected) {
   return vi.waitFor(() => {
-    const flags = wrapper.find('.lx-input-flag-wrapper').findAll('.lx-flag');
+    const flags = wrapper.find('.lx-input-flag-wrapper').findAll('.lx-flag-image');
     expect(flags.length).toBe(expected.length);
     expected.forEach((name, i) => {
       expect(flags[i].attributes('aria-label')).toContain(name);
@@ -527,6 +527,20 @@ describe('LxTextInput', () => {
         expect(readOnly({ modelValue: '1.5', scale: 3 })).toBe('1,500');
         expect(readOnly({ modelValue: 12345 })).toBe(nbsp('12 345'));
         expect(readOnly({ modelValue: '-0.5' })).toBe('-0,50');
+      });
+
+      test('decimal - readOnly follows scale and keeps a stored minus', () => {
+        [
+          [0, '-4'],
+          [2, '-4,32'],
+          [5, '-4,32109'],
+        ].forEach(([scale, expected]) => {
+          wrapper = mount(LxTextInput, {
+            props: { mask: 'decimal', scale, readOnly: true, modelValue: -4.32109 },
+          });
+          expect(wrapper.find('.lx-data').text()).toBe(expected);
+          wrapper.unmount();
+        });
       });
 
       test('currency - custom currency code', () => {

@@ -293,6 +293,7 @@ const textsDefault = {
   additionalActions: 'Papildu darbības',
   tableOfContents: 'Satura rādītājs',
   tabSelected: 'Tika izvēlēta cilne',
+  printStepLabel: 'Procesa posms:',
 };
 
 // Merge texts prop with defaults
@@ -966,6 +967,7 @@ useBuilderRegistration('LxForm', props, { texts: textsDefault, addToStack: false
   <article
     :id="props.id"
     :data-id="id"
+    data-component="lx-form"
     class="lx-form-grid"
     :role="role"
     :class="[
@@ -997,6 +999,7 @@ useBuilderRegistration('LxForm', props, { texts: textsDefault, addToStack: false
         <li
           v-for="i in modifiedIndexRef"
           :key="i.id"
+          :data-id="i.id"
           ref="indexItems"
           :class="[{ 'lx-selected': findIfSectionSelected(i.id) }]"
         >
@@ -1027,6 +1030,7 @@ useBuilderRegistration('LxForm', props, { texts: textsDefault, addToStack: false
         <li
           v-for="(i, index) in modifiedIndexRef"
           :key="i.id"
+          :data-id="i.id"
           ref="indexItems"
           :class="[{ 'lx-selected': findIfSectionSelected(i.id) }]"
         >
@@ -1063,7 +1067,11 @@ useBuilderRegistration('LxForm', props, { texts: textsDefault, addToStack: false
       v-if="showHeader && kind !== 'stripped'"
     >
       <div class="lx-group pre-header-group">
-        <LxInfoWrapper v-if="hasPreHeaderInfoSlot" placement="bottom-start">
+        <LxInfoWrapper
+          v-if="hasPreHeaderInfoSlot"
+          :id="`${id}-pre-header-info`"
+          placement="bottom-start"
+        >
           <div class="lx-toolbar-chip">
             <slot name="preHeader" />
           </div>
@@ -1084,7 +1092,11 @@ useBuilderRegistration('LxForm', props, { texts: textsDefault, addToStack: false
       </div>
 
       <div class="lx-group post-header-group">
-        <LxInfoWrapper v-if="hasPostHeaderInfoSlot" placement="bottom-end">
+        <LxInfoWrapper
+          v-if="hasPostHeaderInfoSlot"
+          :id="`${id}-post-header-info`"
+          placement="bottom-end"
+        >
           <div class="lx-toolbar-chip">
             <slot name="postHeader" />
           </div>
@@ -1145,7 +1157,7 @@ useBuilderRegistration('LxForm', props, { texts: textsDefault, addToStack: false
           (additionalButtons?.length === 1 && props.indexType === 'default' && index?.length > 0)
         "
       >
-        <LxDropDownMenu>
+        <LxDropDownMenu :id="`${id}-header-actions-menu`">
           <LxButton
             :id="`${id}-header-actions-button`"
             icon="overflow-menu"
@@ -1234,7 +1246,7 @@ useBuilderRegistration('LxForm', props, { texts: textsDefault, addToStack: false
         </LxDropDownMenu>
       </div>
 
-      <div class="lx-group lx-single-header-button">
+      <div class="lx-group lx-single-header-button" data-container="form-header-additional-slot">
         <slot name="headerAdditional" />
       </div>
 
@@ -1319,6 +1331,7 @@ useBuilderRegistration('LxForm', props, { texts: textsDefault, addToStack: false
       :id="`${id}-wizard`"
       v-model="wizardModel"
       :items="itemsCopy"
+      :texts="{ printStepLabel: displayTexts.printStepLabel }"
       @update:modelValue="hideAll"
       v-else-if="props.indexType === 'wizard' && index?.length > 0"
     >

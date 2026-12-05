@@ -1,12 +1,6 @@
 <script setup>
-import {
-  computed,
-  watch,
-  ref,
-  onMounted,
-  onBeforeUnmount,
-  inject,
-} from 'vue';
+import useHotkeys from '@/hooks/useHotkeys';
+import { computed, watch, ref, onMounted, onBeforeUnmount, inject } from 'vue';
 import { lxDefineAsyncComponent } from '@/utils/dynamicImportUtils';
 import LxButton from '@/components/Button.vue';
 import LxIcon from '@/components/Icon.vue';
@@ -115,6 +109,8 @@ const textsDefault = {
   animations: 'Animācijas',
   transparency: 'Caurspīdīgums',
   touchMode: 'Skārienvadība',
+  hotkeys: 'Īsinājumtaustiņi',
+  hotkeysList: 'Īsinājumtaustiņu saraksts',
   customizeSettings: 'Pielāgot iestatījumus',
   accessibilityTools: 'Piekļūstamības rīki',
   reduceMotionOff: 'Nē',
@@ -123,6 +119,8 @@ const textsDefault = {
   reduceTransparencyOn: 'Jā',
   touchModeOff: 'Nē',
   touchModeOn: 'Jā',
+  hotkeysOff: 'Nē',
+  hotkeysOn: 'Jā',
   showAllLabel: 'Vairāk',
   megaMenuTitle: 'Lietotnes',
   userMenuTitle: 'Lietotāja izvēlne',
@@ -845,6 +843,9 @@ const transparencyModel = computed({
   },
 });
 
+const hotkeys = useHotkeys();
+const openHotkeyList = inject('lxOpenHotkeyList', null);
+
 function triggerShowAllClick() {
   emits('megaMenuShowAllClick');
 }
@@ -902,6 +903,28 @@ const themeDisplayItems = computed(() => {
       size: props.isTouchSensitive ? 'm' : 's',
     },
     {
+      id: 'hotkeys',
+      kind: 'toggle',
+      name: displayTexts.value.hotkeys,
+      texts: {
+        valueYes: displayTexts.value.hotkeysOn,
+        valueNo: displayTexts.value.hotkeysOff,
+      },
+      groupId: 'animations-touch',
+      value: hotkeys.enabled.value,
+      size: props.isTouchSensitive ? 'm' : 's',
+    },
+    ...(openHotkeyList && hotkeys.available.value.length
+      ? [
+          {
+            id: 'hotkeyList',
+            name: displayTexts.value.hotkeysList,
+            icon: 'list-bulleted',
+            groupId: 'customizeSettings',
+          },
+        ]
+      : []),
+    {
       id: 'customizeSettings',
       name: displayTexts.value.customizeSettings,
       icon: 'open',
@@ -933,6 +956,10 @@ function themeDropdownClicked(id, value) {
     touchModeModel.value = value;
   } else if (id === 'transparency') {
     transparencyModel.value = value;
+  } else if (id === 'hotkeys') {
+    hotkeys.enabled.value = value;
+  } else if (id === 'hotkeyList') {
+    openHotkeyList?.();
   } else if (id === 'customizeSettings') {
     emits('settingsClick');
   } else {
@@ -1052,7 +1079,7 @@ const loginButtonKind = computed(() => {
     >
       <LxButton
         id="lx-shell-spotlight-button"
-        customClass="lx-header-button"
+        customClass="lx-header-button lx-nav-header-button"
         kind="ghost"
         icon="information"
         :label="displayTexts.spotlight.label"
@@ -1065,7 +1092,7 @@ const loginButtonKind = computed(() => {
     <div v-if="buttonsEligibility.help" ref="helpButtonRef" class="lx-help-button">
       <LxButton
         id="lx-shell-help-button"
-        customClass="lx-header-button"
+        customClass="lx-header-button lx-nav-header-button"
         kind="ghost"
         icon="help"
         :label="helpLabel || displayTexts.helpTitle"
@@ -1097,7 +1124,7 @@ const loginButtonKind = computed(() => {
         :badge="customButtonBadge"
         :badgeType="customButtonBadgeType"
         :badgeIcon="customButtonBadgeIcon"
-        customClass="lx-header-button"
+        customClass="lx-header-button lx-nav-header-button"
         :disabled="headerNavDisable"
         @click="emits('customButtonClick')"
       />
@@ -1113,7 +1140,7 @@ const loginButtonKind = computed(() => {
           :badgeType="customButtonBadgeType"
           :badgeIcon="customButtonBadgeIcon"
           :disabled="headerNavDisable"
-          customClass="lx-header-button"
+          customClass="lx-header-button lx-nav-header-button"
         />
         <template #panel v-if="$slots.customButtonPanel">
           <slot name="customButtonPanel" />
@@ -1139,7 +1166,7 @@ const loginButtonKind = computed(() => {
         <div class="lx-toolbar">
           <LxButton
             id="lx-shell-theme-button"
-            customClass="lx-header-button"
+            customClass="lx-header-button lx-nav-header-button"
             :variant="buttonVariant"
             kind="ghost"
             :icon="themeIcon"
@@ -1149,6 +1176,7 @@ const loginButtonKind = computed(() => {
             :tabindex="-1"
           />
         </div>
+        <template #clickSafePanel />
       </LxDropDownMenu>
     </div>
 
@@ -1160,7 +1188,7 @@ const loginButtonKind = computed(() => {
       >
         <LxButton
           id="lx-shell-alerts-button"
-          customClass="lx-header-button"
+          customClass="lx-header-button lx-nav-header-button"
           :variant="buttonVariant"
           kind="ghost"
           icon="notifications"
@@ -1243,7 +1271,7 @@ const loginButtonKind = computed(() => {
       <LxButton
         v-if="alertsKind === 'button'"
         id="lx-shell-alerts-button"
-        customClass="lx-header-button"
+        customClass="lx-header-button lx-nav-header-button"
         :variant="buttonVariant"
         kind="ghost"
         icon="notifications"
@@ -1271,7 +1299,7 @@ const loginButtonKind = computed(() => {
       >
         <LxButton
           id="lx-shell-language-button"
-          customClass="lx-header-button"
+          customClass="lx-header-button lx-nav-header-button"
           :variant="buttonVariant"
           kind="ghost"
           icon="language"
@@ -1308,7 +1336,9 @@ const loginButtonKind = computed(() => {
     >
       <LxButton
         id="lx-shell-login-button"
-        customClass="lx-header-button"
+        :customClass="
+          loginButtonKind === 'ghost' ? 'lx-header-button lx-nav-header-button' : 'lx-header-button'
+        "
         :kind="loginButtonKind"
         :icon="mode === 'latvijalv' ? 'user' : 'login'"
         :label="displayTexts.loginButtonLabel"
@@ -1323,7 +1353,8 @@ const loginButtonKind = computed(() => {
         <div
           id="lx-shell-user-button"
           :aria-label="displayTexts.userMenuTitle"
-          class="lx-user-button"
+          class="lx-user-button lx-nav-header-button"
+          :class="{ 'lx-disabled': headerNavDisable }"
           role="button"
           tabindex="-1"
         >
@@ -1434,7 +1465,7 @@ const loginButtonKind = computed(() => {
             <div class="lx-toolbar">
               <LxButton
                 id="lx-shell-language-button"
-                customClass="lx-header-button"
+                customClass="lx-header-button lx-nav-header-button"
                 kind="ghost"
                 icon="language"
                 tabindex="-1"
@@ -1458,7 +1489,7 @@ const loginButtonKind = computed(() => {
             <div class="lx-toolbar">
               <LxButton
                 id="lx-shell-theme-button"
-                customClass="lx-header-button"
+                customClass="lx-header-button lx-nav-header-button"
                 kind="ghost"
                 :icon="themeIcon"
                 :disabled="headerNavDisable"
@@ -1467,6 +1498,7 @@ const loginButtonKind = computed(() => {
                 :tabindex="-1"
               />
             </div>
+            <template #clickSafePanel />
           </LxDropDownMenu>
         </div>
       </li>
@@ -1477,7 +1509,7 @@ const loginButtonKind = computed(() => {
         <div>
           <LxButton
             id="lx-shell-spotlight-button"
-            customClass="lx-header-button"
+            customClass="lx-header-button lx-nav-header-button"
             kind="ghost"
             icon="information"
             :label="displayTexts.spotlight.label"

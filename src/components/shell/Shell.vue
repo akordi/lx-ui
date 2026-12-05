@@ -1,5 +1,5 @@
 <script setup>
-import { computed, onMounted, watch, ref, nextTick, provide } from 'vue';
+import { computed, onMounted, onBeforeUnmount, watch, ref, nextTick, provide } from 'vue';
 import {
   lxDefineAsyncComponent,
   importWithRetry,
@@ -17,6 +17,8 @@ import {
 } from '@vueuse/core';
 
 import useLx from '@/hooks/useLx';
+import useHotkeys from '@/hooks/useHotkeys';
+import usePrintMode from '@/hooks/usePrintMode';
 import LxModal from '@/components/Modal.vue';
 import { lxDevUtils } from '@/utils';
 import { getDisplayTexts, focusFirstElementInContainer } from '@/utils/generalUtils';
@@ -47,6 +49,7 @@ const LxNotification = lxDefineAsyncComponent(loadNotification);
 const LxAccessibilitySettings = lxDefineAsyncComponent(
   () => import('@/components/AccessibilitySettings.vue')
 );
+const LxHotkeyList = lxDefineAsyncComponent(() => import('@/components/HotkeyList.vue'));
 
 const themeModel = useColorMode({
   selector: '.lx',
@@ -62,6 +65,28 @@ const themeModel = useColorMode({
   },
 });
 provide('theme', themeModel);
+
+const PRINT_REPLACED_THEMES = ['lx-theme-dark', 'lx-theme-contrast'];
+let printReplacedThemes = [];
+// Paper is light whatever the screen theme; the stored theme stays untouched
+watch(
+  usePrintMode(),
+  (printing) => {
+    const root = document.querySelector('.lx');
+    if (!root) return;
+    if (printing) {
+      printReplacedThemes = PRINT_REPLACED_THEMES.filter((name) => root.classList.contains(name));
+      if (!printReplacedThemes.length) return;
+      root.classList.remove(...printReplacedThemes);
+      root.classList.add('lx-theme-light');
+    } else if (printReplacedThemes.length) {
+      root.classList.remove('lx-theme-light');
+      root.classList.add(...printReplacedThemes);
+      printReplacedThemes = [];
+    }
+  },
+  { flush: 'sync' }
+);
 
 const headerButtonsVisibility = ref({});
 
@@ -254,6 +279,8 @@ const textsDefault = {
   transparency: 'Caurspīdīgums',
   fonts: 'Iekārtas fonti',
   touchMode: 'Skārienvadība',
+  hotkeys: 'Īsinājumtaustiņi',
+  hotkeysList: 'Īsinājumtaustiņu saraksts',
   customizeSettings: 'Pielāgot iestatījumus',
   accessibilityTools: 'Piekļūstamības rīki',
   reduceMotionOff: 'Nē',
@@ -264,6 +291,8 @@ const textsDefault = {
   systemFontsOn: 'Jā',
   touchModeOff: 'Nē',
   touchModeOn: 'Jā',
+  hotkeysOff: 'Nē',
+  hotkeysOn: 'Jā',
   confirmModalSecondaryDefaultLabel: 'Nē',
   confirmModalPrimaryDefaultLabel: 'Jā',
   previousAlertTitle: 'Iepriekšējais paziņojums',
@@ -341,6 +370,7 @@ const textsDefault = {
     animationsTitle: 'Animācijas',
     fontsTitle: 'Iekārtas fonti',
     touchModeTitle: 'Skārienvadība',
+    hotkeysTitle: 'Īsinājumtaustiņi',
     transparencyDescription:
       'Caurspīdīgums ir vizuāls efekts, kas ļauj redzēt daļu no fona zem aktīviem logiem vai paneļiem. Šis iestatījums ļauj samazināt vai izslēgt caurspīdīgumu, lai fons būtu vienkrāsains, tā uzlabojot satura un fona atšķirību, padarot saturu vieglāk uztveramu. Piemērots lietotājiem ar redzes traucējumiem, koncentrēšanās grūtībām vai krāsu uztveres problēmām.',
     animationsDescription:
@@ -368,6 +398,11 @@ const textsDefault = {
     systemFontsOff: 'Nē',
     touchModeOn: 'Jā',
     touchModeOff: 'Nē',
+    hotkeysDescription:
+      'Īsinājumtaustiņi ļauj izpildīt biežāk lietotās darbības ar tastatūras taustiņu kombinācijām. Tos var izslēgt, ja tie traucē palīgtehnoloģiju vai pārlūka taustiņu kombinācijām.',
+    hotkeysAvailable: 'Šajā skatā pieejamie īsinājumtaustiņi:',
+    hotkeysOn: 'Jā',
+    hotkeysOff: 'Nē',
   },
 };
 
@@ -484,6 +519,18 @@ const deviceFontsModel = computed({
 });
 
 provide('hasDeviceFonts', deviceFontsModel);
+
+const hotkeys = useHotkeys();
+const hotkeysStorageKey = `${getSystemId()}-hotkeys`;
+
+function initializeHotkeys() {
+  const stored = localStorage.getItem(hotkeysStorageKey);
+  if (stored !== null) hotkeys.enabled.value = JSON.parse(stored) !== false;
+}
+
+watch(hotkeys.enabled, (value) => {
+  localStorage.setItem(hotkeysStorageKey, JSON.stringify(value));
+});
 
 watch(
   () => deviceFontsModel.value,
@@ -1040,11 +1087,46 @@ const main = ref(null);
 const nav = ref(null);
 const footer = ref(null);
 
+const isThemingEnabled = computed(() => props.hasThemePicker || props.mode === 'digimaks-lite');
+
 function initializeTheme() {
-  if (!props.hasThemePicker && props.mode !== 'digimaks-lite') {
+  if (!isThemingEnabled.value) {
     themeModel.value = 'none';
   }
 }
+
+let colorSchemeMeta = null;
+let initialColorSchemeContent;
+
+function applyColorSchemeMeta(enabled) {
+  colorSchemeMeta?.setAttribute('content', enabled ? 'light dark' : 'light');
+}
+
+function setupColorSchemeMeta() {
+  const existing = document.head.querySelector('meta[name="color-scheme"]');
+  initialColorSchemeContent = existing?.content;
+  colorSchemeMeta =
+    existing ??
+    document.head.appendChild(
+      Object.assign(document.createElement('meta'), { name: 'color-scheme' })
+    );
+  applyColorSchemeMeta(isThemingEnabled.value);
+}
+
+function restoreColorSchemeMeta() {
+  if (initialColorSchemeContent === undefined) colorSchemeMeta?.remove();
+  else colorSchemeMeta.content = initialColorSchemeContent;
+}
+
+let themeBeforeDisable;
+
+watch(isThemingEnabled, (enabled) => {
+  if (!enabled) themeBeforeDisable = themeModel.value;
+  themeModel.value = enabled ? (themeBeforeDisable ?? 'auto') : 'none';
+  applyColorSchemeMeta(enabled);
+});
+
+onBeforeUnmount(restoreColorSchemeMeta);
 
 function initializeAnimations() {
   const storageKey = `${getSystemId()}-reduced-animations`;
@@ -1181,9 +1263,11 @@ watch(navBarSwitchModel, (isCollapsed, wasCollapsed) => {
 
 onMounted(() => {
   initializeTheme();
+  setupColorSchemeMeta();
   initializeAnimations();
   initializeTransparency();
   initializeDeviceFonts();
+  initializeHotkeys();
   initializeTouchMode();
   defineVars();
   observeModals();
@@ -1505,6 +1589,33 @@ function closeEverything() {
 const settingsModal = ref();
 const settingsModalMounted = ref(false);
 
+const hotkeyListModal = ref();
+const hotkeyListModalMounted = ref(false);
+
+const hotkeyListNames = ref(null);
+const hotkeyListOpen = ref(false);
+
+function openHotkeyList() {
+  // Read before the modal makes the page inert, and not again while it is open
+  if (hotkeyListOpen.value) return;
+  hotkeyListOpen.value = true;
+  hotkeyListNames.value = hotkeys.available.value
+    .filter(({ name }) => hotkeys.isUsable(name))
+    .map(({ name }) => name);
+  hotkeyListModalMounted.value = true;
+  nextTick(() => hotkeyListModal.value?.open());
+}
+
+provide('lxOpenHotkeyList', openHotkeyList);
+
+hotkeys.register('hotkeyList');
+hotkeys.on('hotkeyList', (detail) => {
+  if (detail.handled) return;
+  // eslint-disable-next-line no-param-reassign
+  detail.handled = true;
+  openHotkeyList();
+});
+
 function handleSettingsClick() {
   if (props.mode === 'full-screen') {
     settingsModalMounted.value = true;
@@ -1678,7 +1789,11 @@ defineExpose({ spotlightStart, spotlightEnd, closeEverything });
     @showMore="emits('spotlightShowMore', spotlightItemCurrentModel)"
   />
 
-  <LxNotification v-if="notificationMounted" v-model="notificationModel" />
+  <LxNotification
+    v-if="notificationMounted"
+    id="lx-shell-notification-list"
+    v-model="notificationModel"
+  />
 
   <LxModal
     ref="settingsModal"
@@ -1698,6 +1813,21 @@ defineExpose({ spotlightStart, spotlightEnd, closeEverything });
       v-if="settingsModalMounted"
       id="settings-modal-content"
       :texts="displayTexts.accessibilitySettings"
+    />
+  </LxModal>
+
+  <LxModal
+    ref="hotkeyListModal"
+    id="lx-hotkey-list-modal"
+    :label="displayTexts.hotkeys"
+    size="m"
+    :texts="{ close: displayTexts.close }"
+    @close="hotkeyListOpen = false"
+  >
+    <LxHotkeyList
+      v-if="hotkeyListModalMounted"
+      id="lx-hotkey-list-modal-content"
+      :names="hotkeyListNames"
     />
   </LxModal>
 </template>

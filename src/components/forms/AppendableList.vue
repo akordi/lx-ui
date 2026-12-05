@@ -9,6 +9,7 @@ import LxButton from '@/components/Button.vue';
 import LxForm from '@/components/forms/Form.vue';
 import LxDataBlock from '@/components/DataBlock.vue';
 import LxToolbar from '@/components/Toolbar.vue';
+import usePrintMode from '@/hooks/usePrintMode';
 import useScrollVirtualizer, {
   extractVirtualRangeWithPinned,
   resolveVirtualizerScrollParent,
@@ -112,8 +113,15 @@ const itemsWithVirtualKey = computed(() => {
   });
 });
 
+const printMode = usePrintMode();
+
+// Print needs every item in the document, not only the ones in view
 const wantsVirtualization = computed(
-  () => props.hasVirtualization && itemsWithVirtualKey.value.length > 0 && isListRendered.value
+  () =>
+    props.hasVirtualization &&
+    !printMode.value &&
+    itemsWithVirtualKey.value.length > 0 &&
+    isListRendered.value
 );
 
 // Key of the item holding focus; it stays rendered while scrolled out of view, so focus isn't lost.
@@ -254,7 +262,7 @@ const displayedItems = computed(() => {
       .filter(Boolean);
   }
 
-  if (props.hasVirtualization) return [];
+  if (props.hasVirtualization && !printMode.value) return [];
 
   return itemsWithVirtualKey.value.map((entry) => ({
     item: entry.item,
@@ -642,6 +650,7 @@ const dataState = computed(() =>
         :style="style"
         class="lx-appendable-list-item"
         :id="item._lx_appendableKey"
+        :data-id="item[idAttribute]"
         role="listitem"
         @keydown.delete="onDelete($event, item._lx_appendableKey)"
       >
