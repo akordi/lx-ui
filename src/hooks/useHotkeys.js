@@ -1,5 +1,6 @@
 // See docs/Hotkeys.md
 import { computed, getCurrentScope, onScopeDispose, reactive, ref } from 'vue';
+import { isClient } from '@vueuse/core';
 import useLx from '@/hooks/useLx';
 import { logWarn } from '@/utils/devUtils';
 import {
@@ -195,6 +196,9 @@ export default function useHotkeys() {
   const listeners = new Set();
 
   function registerOne(value) {
+    // A server render is never unmounted, so nothing would release the registration. The registry
+    // and the listeners are module state: each request would stay in memory for good.
+    if (!isClient) return () => {};
     const definition = resolveDefinition(value);
     if (!definition) return () => {};
     const release = acquire(definition);
@@ -226,6 +230,8 @@ export default function useHotkeys() {
    * @returns {() => void}
    */
   function on(name, handler) {
+    // Bun and Deno have globalThis.addEventListener, so its presence does not mean a browser
+    if (!isClient) return () => {};
     const listener = (event) => {
       if (event.detail?.name === name) handler(event.detail);
     };
