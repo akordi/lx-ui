@@ -102,3 +102,29 @@ test('LxLogoDisplay does not reject asynchronously under SSR', async () => {
   }
   expect(rejections).toEqual([]);
 });
+
+// Bun and Deno expose globalThis.addEventListener, unlike Node. A server render is never
+// unmounted, so a listener or registry entry added in setup() pins that request's app for good.
+test('hotkeys keep nothing from a server render', async () => {
+  const added = [];
+  const original = globalThis.addEventListener;
+  globalThis.addEventListener = (type) => added.push(type);
+  try {
+    const { default: useHotkeys } = await import('@/hooks/useHotkeys');
+    const used = { render: () => h('div') };
+    used.setup = () => {
+      const hotkeys = useHotkeys();
+      hotkeys.register(['save', { name: 'ssr-custom', keys: ['mod', 'j'] }]);
+      hotkeys.on('save', () => {});
+    };
+    await renderUnderSsr(used);
+    // setup() has run by the time a render fails for the unrelated reasons the sweep above tolerates
+    await renderUnderSsr(components.LxButton).catch(() => {});
+    await renderUnderSsr(components.LxShell).catch(() => {});
+    expect(added).toEqual([]);
+    expect(useHotkeys().available.value).toEqual([]);
+  } finally {
+    if (original) globalThis.addEventListener = original;
+    else delete globalThis.addEventListener;
+  }
+});
