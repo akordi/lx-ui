@@ -125,7 +125,7 @@ const props = defineProps({
     type: String,
     default: '',
     group: 'additional',
-    sequence: 2,
+    sequence: 3,
   },
   /**
    * The badge for header section.
@@ -138,7 +138,7 @@ const props = defineProps({
    * @default
    * @since 1.9.0-beta.8
    */
-  badgeIcon: { type: String, default: null },
+  badgeIcon: { type: String, default: null, group: 'main', sequence: 9 },
   /**
    * The badge type for header section.
    * @default
@@ -148,6 +148,8 @@ const props = defineProps({
     type: String,
     default: 'default',
     options: ['default', 'info', 'success', 'warning', 'error'],
+    group: 'main',
+    sequence: 10,
   }, // default, info, success, warning, error
   /**
    * The badge title for header section if badge is provided.
@@ -168,6 +170,8 @@ const props = defineProps({
       }
       return true;
     },
+    group: 'main',
+    sequence: 11,
   },
   /**
    * Defines the action definitions for the section.
@@ -175,13 +179,13 @@ const props = defineProps({
    * @default []
    * @since 1.7.0-beta.8
    */
-  actionGroupDefinitions: { type: Array, default: null },
   actionDefinitions: {
     type: Array,
     default: () => [],
     group: 'additional',
     sequence: 1,
   },
+  actionGroupDefinitions: { type: Array, default: null, group: 'additional', sequence: 2 },
   /**
    * The orientation of the sections rows
    * @default null
@@ -198,7 +202,13 @@ const props = defineProps({
    * The rendering mode for expander.
    * @since 1.9.0
    */
-  expanderRenderMode: { type: String, default: 'default', options: ['default', 'dynamic'] }, // 'default' or 'dynamic'
+  expanderRenderMode: {
+    type: String,
+    default: 'default',
+    options: ['default', 'dynamic'],
+    group: 'additional',
+    sequence: 5,
+  }, // 'default' or 'dynamic'
   /**
    * The object containing text translations for the section.
    * @since 1.2.3
@@ -207,7 +217,7 @@ const props = defineProps({
     type: Object,
     default: () => ({}),
     group: 'additional',
-    sequence: 100,
+    sequence: 4,
   },
 
   builderOptions: {
@@ -493,7 +503,7 @@ onBeforeUnmount(() => {
           {{ description }}
         </div>
       </div>
-      <div v-if="actionDefinitionsResolved?.length > 0">
+      <div v-if="actionDefinitionsResolved?.length > 0" class="lx-section-action">
         <LxActionButton
           v-if="actionDefinitionsResolved?.length === 1"
           :action="actionDefinitionsResolved?.[0]"
@@ -504,11 +514,13 @@ onBeforeUnmount(() => {
         />
         <LxDropDownMenu
           v-else
+          :id="`${sectionUUID}-actions-menu`"
           :actionDefinitions="actionDefinitionsResolved"
           :actionGroupDefinitions="actionGroupDefinitions"
           @actionClick="(id) => handleActionClick(id)"
         >
           <LxButton
+            :id="`${sectionUUID}-overflow-button`"
             icon="overflow-menu"
             kind="ghost"
             :label="rowRequiredTexts.overflowMenu"

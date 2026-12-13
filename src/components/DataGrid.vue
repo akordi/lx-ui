@@ -94,8 +94,8 @@ const props = defineProps({
     type: String,
     default: () => generateUUID(),
   },
-  label: { type: String, default: null, group: 'main', sequence: 14 },
-  description: { type: String, default: null, group: 'main', sequence: 15 },
+  label: { type: String, default: null, group: 'main', sequence: 15 },
+  description: { type: String, default: null, group: 'main', sequence: 16 },
   columnDefinitions: {
     type: Array,
     default: () => [
@@ -105,89 +105,94 @@ const props = defineProps({
     group: 'main',
     sequence: 2,
   },
-  idAttribute: { type: String, default: 'id', group: 'additional', sequence: 97 },
-  categoryAttribute: { type: String, default: 'category', group: 'additional', sequence: 98 },
+  idAttribute: { type: String, default: 'id', group: 'additional', sequence: 18 },
+  categoryAttribute: { type: String, default: 'category', group: 'additional', sequence: 19 },
   actionDefinitions: { type: Array, default: () => [], group: 'main', sequence: 3 },
-  actionAdditionalParameter: { type: String, default: null, group: 'additional', sequence: 11 },
-  defaultActionName: { type: String, default: 'open', group: 'additional', sequence: 7 },
+  actionAdditionalParameter: { type: String, default: null, group: 'additional', sequence: 16 },
+  defaultActionName: { type: String, default: 'open', group: 'additional', sequence: 14 },
   items: { type: Array, default: () => [], group: 'main', sequence: 1 },
   loading: { type: Boolean, default: false, group: 'mode', sequence: 1 },
   busy: { type: Boolean, default: false, group: 'mode', sequence: 2 },
-  skeletonRowCount: { type: Number, default: 10, group: 'additional', sequence: 6 },
-  hasVirtualization: { type: Boolean, default: true, group: 'additional', sequence: 3 },
+  skeletonRowCount: { type: Number, default: 10, group: 'additional', sequence: 13 },
+  hasVirtualization: { type: Boolean, default: true, group: 'additional', sequence: 9 },
   scrollable: {
     type: [Boolean, String],
     default: 'auto',
     group: 'main',
-    sequence: 4,
+    sequence: 5,
     options: ['auto', true, false],
   },
-  stickyHeader: { type: Boolean, default: true, group: 'main', sequence: 6 },
-  showHeader: { type: Boolean, default: false, group: 'main', sequence: 13 },
-  showToolbar: { type: Boolean, default: false, group: 'main', sequence: 7 },
-  showStatusbar: { type: Boolean, default: true, group: 'main', sequence: 16 },
-  showAllColumns: { type: Boolean, default: false, group: 'main', sequence: 5 },
-  showItemsCountSelector: { type: Boolean, default: false, group: 'main', sequence: 21 },
-  hasPaging: { type: Boolean, default: false, group: 'main', sequence: 20 },
-  hasSorting: { type: Boolean, default: false, group: 'main', sequence: 17 },
-  hasSelecting: { type: Boolean, default: false, group: 'main', sequence: 9 },
+  stickyHeader: { type: Boolean, default: true, group: 'main', sequence: 7 },
+  showHeader: { type: Boolean, default: false, group: 'main', sequence: 14 },
+  showToolbar: { type: Boolean, default: false, group: 'main', sequence: 8 },
+  showStatusbar: { type: Boolean, default: true, group: 'main', sequence: 17 },
+  showAllColumns: { type: Boolean, default: false, group: 'main', sequence: 6 },
+  showItemsCountSelector: { type: Boolean, default: false, group: 'main', sequence: 22 },
+  hasPaging: { type: Boolean, default: false, group: 'main', sequence: 21 },
+  hasSorting: { type: Boolean, default: false, group: 'main', sequence: 18 },
+  hasSelecting: { type: Boolean, default: false, group: 'main', sequence: 10 },
   selectionKind: {
     type: String,
     default: 'multiple',
     group: 'main',
-    sequence: 10,
+    sequence: 11,
     options: ['multiple', 'single'],
   },
-  selectableAttribute: { type: String, default: 'selectable', group: 'additional', sequence: 99 },
+  selectableAttribute: { type: String, default: 'selectable', group: 'additional', sequence: 20 },
   sortingSide: {
     type: String,
     default: 'client',
     group: 'main',
-    sequence: 18,
+    sequence: 19,
     options: ['client', 'server'],
   },
-  sortingIgnoreEmpty: { type: Boolean, default: true, group: 'additional', sequence: 3 },
-  pageCurrent: { type: Number, default: 0, group: 'additional', sequence: 4 },
-  itemsPerPage: { type: Number, default: 20, group: 'additional', sequence: 5 },
-  itemsTotal: { type: Number, default: 0, group: 'main', sequence: 22 },
+  sortingIgnoreEmpty: { type: Boolean, default: true, group: 'additional', sequence: 10 },
+  pageCurrent: { type: Number, default: 0, group: 'additional', sequence: 11 },
+  itemsPerPage: { type: Number, default: 20, group: 'additional', sequence: 12 },
+  itemsTotal: { type: Number, default: 0, group: 'main', sequence: 23 },
   sortingMode: {
     type: String,
     default: 'strip',
     group: 'main',
-    sequence: 19,
+    sequence: 20,
     options: ['default', 'strip'],
   },
-  selectionActionDefinitions: { type: Array, default: () => [], group: 'additional', sequence: 2 },
+  selectionActionDefinitions: { type: Array, default: () => [], group: 'additional', sequence: 3 },
   toolbarActionDefinitions: { type: Array, default: () => [], group: 'additional', sequence: 1 },
-  emptyStateActionDefinitions: { type: Array, default: null, group: 'additional', sequence: 8 },
-  actionGroupDefinitions: { type: Array, default: null },
-  toolbarActionGroupDefinitions: { type: Array, default: null },
-  selectionActionGroupDefinitions: { type: Array, default: null },
-  emptyStateActionGroupDefinitions: { type: Array, default: null },
-  emptyStateIcon: { type: String, default: '', group: 'additional', sequence: 10 },
+  emptyStateActionDefinitions: { type: Array, default: null, group: 'additional', sequence: 5 },
+  actionGroupDefinitions: { type: Array, default: null, group: 'main', sequence: 4 },
+  toolbarActionGroupDefinitions: { type: Array, default: null, group: 'additional', sequence: 2 },
+  selectionActionGroupDefinitions: { type: Array, default: null, group: 'additional', sequence: 4 },
+  emptyStateActionGroupDefinitions: {
+    type: Array,
+    default: null,
+    group: 'additional',
+    sequence: 6,
+  },
+  emptyStateIcon: { type: String, default: '', group: 'additional', sequence: 7 },
   clickableRole: {
     type: String,
     default: 'link',
     group: 'additional',
-    sequence: 10,
+    sequence: 15,
     options: ['link', 'button'],
   },
-  hasSearch: { type: Boolean, default: false, group: 'main', sequence: 11 },
+  hasSearch: { type: Boolean, default: false, group: 'main', sequence: 12 },
   searchMode: {
     type: String,
     default: 'default',
     group: 'main',
-    sequence: 12,
+    sequence: 13,
     options: ['default', 'compact'],
   },
-  searchString: { type: String, default: '' },
+  searchString: { type: String, default: '', group: 'additional', sequence: 22 },
   searchSide: { type: String, default: 'server' }, // server, TODO add client search
-  searchItems: { type: Array, default: () => [] }, // Suggestions for the typed searchString
-  locale: { type: String, default: null }, // lv, en
-  fullBleed: { type: Boolean, default: true, group: 'main', sequence: 23 },
-  badgeDefinitions: { type: Array, default: () => [], group: 'additional', sequence: 12 },
-  stickyToolbar: { type: Boolean, default: false, group: 'main', sequence: 8 },
-  texts: { type: Object, default: () => ({}), group: 'additional', sequence: 100 },
+  searchItems: { type: Array, default: () => [], group: 'additional', sequence: 23 }, // Suggestions for the typed searchString
+  locale: { type: String, default: null, options: ['lv', 'en'], group: 'additional', sequence: 24 }, // lv, en
+  fullBleed: { type: Boolean, default: true, group: 'main', sequence: 24 },
+  badgeDefinitions: { type: Array, default: () => [], group: 'additional', sequence: 17 },
+  stickyToolbar: { type: Boolean, default: false, group: 'main', sequence: 9 },
+  texts: { type: Object, default: () => ({}), group: 'additional', sequence: 21 },
   builderOptions: {
     type: Object,
     default: () => ({
@@ -1713,6 +1718,16 @@ const gridColumnWidths = {
   '*': 'minmax(auto, 20fr)',
 };
 
+function getActionColumnWidth({ actionWidthRem, horizontalPaddingRem, gapRem }) {
+  const rawCount = rowActionDefinitions.value?.length || 1;
+  const actionCount = Math.min(Math.max(0, rawCount), 2);
+  if (actionCount === 0) return '0px';
+
+  const gapsTotalRem = actionCount === 2 ? gapRem : 0;
+  const totalActionRem = actionWidthRem * actionCount + gapsTotalRem + horizontalPaddingRem;
+  return `${remToPx(totalActionRem)}px`;
+}
+
 function updateGridTemplateColumns() {
   const templateColumns = columnsComputed.value
     .filter((col) => props.showAllColumns || col.kind !== 'extra')
@@ -1726,21 +1741,14 @@ function updateGridTemplateColumns() {
   const needsSelectingColumn = showSelecting.value && !printMode.value;
 
   if (lxElement && (needsActionColumn || needsSelectingColumn)) {
-    const { actionWidthRem, horizontalPaddingRem, gapRem } = getActionColumnVars();
+    const columnVars = getActionColumnVars();
 
     if (needsActionColumn) {
-      const rawCount = rowActionDefinitions.value?.length || 1;
-      const actionCount = Math.min(Math.max(0, rawCount), 2);
-
-      if (actionCount > 0) {
-        const gapsTotalRem = actionCount === 2 ? gapRem : 0;
-        const totalActionRem = actionWidthRem * actionCount + gapsTotalRem + horizontalPaddingRem;
-        actionColumnWidth = `${remToPx(totalActionRem)}px`;
-      }
+      actionColumnWidth = getActionColumnWidth(columnVars);
     }
 
     if (needsSelectingColumn) {
-      const totalSelectingRem = actionWidthRem + horizontalPaddingRem;
+      const totalSelectingRem = columnVars.actionWidthRem + columnVars.horizontalPaddingRem;
       selectingColumnWidth = `${remToPx(totalSelectingRem)}px`;
     }
   }
@@ -3131,6 +3139,7 @@ defineExpose({ cancelSelection, selectRows, sortBy });
 
       <LxEmptyState
         v-if="items?.length < 1 && !(loading || busy)"
+        :id="`${id}-empty-state`"
         :label="displayTexts.noItems"
         :description="displayTexts.noItemsDescription"
         :icon="emptyStateIcon"

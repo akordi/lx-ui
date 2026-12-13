@@ -30,13 +30,13 @@ const props = defineProps({
   id: { type: String, default: () => generateUUID() },
   modelValue: { type: String, default: null },
   placeholder: { type: String, default: null, group: 'main', sequence: 8 },
-  rows: { type: Number, default: 3, group: 'additional', sequence: 1 },
+  rows: { type: Number, default: 3, group: 'additional', sequence: 4 },
   maxlength: { type: Number, default: null, group: 'main', sequence: 7 },
   disabled: { type: Boolean, default: false, group: 'mode', sequence: 2 },
-  required: { type: Boolean, default: null },
+  required: { type: Boolean, default: null, group: 'additional', sequence: 3 },
   showColorPicker: { type: Boolean, default: false, group: 'main', sequence: 1 },
-  invalid: { type: Boolean, default: false, sequence: 1 },
-  invalidationMessage: { type: String, default: null, sequence: 2 },
+  invalid: { type: Boolean, default: false },
+  invalidationMessage: { type: String, default: null },
   helperText: { type: String, default: null, group: 'main', sequence: 10 },
   helperTextKind: {
     type: String,
@@ -52,13 +52,13 @@ const props = defineProps({
   showImagePicker: { type: Boolean, default: false, group: 'main', sequence: 3 },
   showUnderlineToggle: { type: Boolean, default: false, group: 'main', sequence: 5 },
   showHeadingPicker: { type: Boolean, default: false, group: 'main', sequence: 6 },
-  imageMaxSize: { type: Number, default: 3000000, group: 'additional', sequence: 2 }, // 3MB
-  dictionary: { type: Object, default: null },
-  labelId: { type: String, default: null },
-  stickyToolbar: { type: Boolean, default: false, group: 'additional', sequence: 3 },
-  actionDefinitions: { type: Array, default: () => [], group: 'additional', sequence: 4 },
-  actionGroupDefinitions: { type: Array, default: null },
-  texts: { type: Object, default: () => ({}), group: 'additional', sequence: 100 },
+  imageMaxSize: { type: Number, default: 3000000, group: 'additional', sequence: 5 }, // 3MB
+  dictionary: { type: Object, default: null, group: 'additional', sequence: 8 },
+  labelId: { type: String, default: null, group: 'additional', sequence: 9 },
+  stickyToolbar: { type: Boolean, default: false, group: 'additional', sequence: 6 },
+  actionDefinitions: { type: Array, default: () => [], group: 'additional', sequence: 1 },
+  actionGroupDefinitions: { type: Array, default: null, group: 'additional', sequence: 2 },
+  texts: { type: Object, default: () => ({}), group: 'additional', sequence: 7 },
   builderOptions: {
     type: Object,
     default: () => ({
@@ -1090,6 +1090,7 @@ defineExpose({ removeImageLoader, removeAllImageLoaders, repleaceImageLoader, ge
         >
           <template #placeholder>
             <LxDropDownMenu
+              :id="`${id}-placeholder-menu`"
               ref="placeholderDropDown"
               :disabled="isDisabled || !checkArrayObjectProperty(dictionary, 'value')"
             >
@@ -1153,8 +1154,12 @@ defineExpose({ removeImageLoader, removeAllImageLoaders, repleaceImageLoader, ge
           @close="handleMarkdownImageModalClose"
           @action-click="handleMarkdownImageActionClick"
         >
-          <LxContentSwitcher :items="imageInputTypes" v-model="imageModalInputType" />
-          <LxForm :show-header="false" :show-footer="false">
+          <LxContentSwitcher
+            :id="`${id}-image-input-type`"
+            :items="imageInputTypes"
+            v-model="imageModalInputType"
+          />
+          <LxForm :id="`${id}-image-form`" :show-header="false" :show-footer="false">
             <LxRow
               :label="displayTexts.imageModalLinkDescription"
               v-if="imageModalInputType === 'url'"
@@ -1173,6 +1178,7 @@ defineExpose({ removeImageLoader, removeAllImageLoaders, repleaceImageLoader, ge
               v-if="imageModalInputType === 'fileUploader'"
             >
               <LxFileUploader
+                :id="`${id}-image-uploader`"
                 ref="fileUploader"
                 v-model="uploadedImage"
                 data-type="content"

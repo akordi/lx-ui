@@ -58,7 +58,7 @@ const props = defineProps({
     group: 'main',
     sequence: 3,
   }, // single, multiple
-  labelId: { type: String, default: null },
+  labelId: { type: String, default: null, group: 'additional', sequence: 2 },
   helperText: { type: String, default: null, group: 'main', sequence: 4 },
   helperTextKind: {
     type: String,
@@ -67,7 +67,7 @@ const props = defineProps({
     group: 'main',
     sequence: 5,
   },
-  texts: { type: Object, default: () => ({}), group: 'additional', sequence: 100 },
+  texts: { type: Object, default: () => ({}), group: 'additional', sequence: 1 },
   builderOptions: {
     type: Object,
     default: () => ({
@@ -440,7 +440,12 @@ useBuilderRegistration('LxVisualPicker', props, { texts: textsDefault });
       v-show="contentSwitcherModel === 'visual' && isImageVisible"
     >
       <LxLoader :loading="loading" class="lx-visual-picker-loader" v-if="loading" />
-      <LxEmptyState :label="displayTexts.errorLabel" icon="invalid" v-if="errorState" />
+      <LxEmptyState
+        v-if="errorState"
+        :id="`${id}-error-state`"
+        :label="displayTexts.errorLabel"
+        icon="invalid"
+      />
       <div class="visual-select" :class="[{ 'europe-map': kind === 'europe' }]">
         <div class="visual-select-picture">
           <imagePath

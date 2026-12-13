@@ -29,20 +29,26 @@ const props = defineProps({
     type: String,
     default: 'tertiary',
     group: 'main',
-    sequence: 4,
+    sequence: 3,
     options: ['primary', 'secondary', 'tertiary'],
   },
   columnCount: { type: Number, default: 1 },
-  expanded: { type: Boolean, default: false },
+  expanded: { type: Boolean, default: false, group: 'additional', sequence: 3 },
   disabled: { type: Boolean, default: false, group: 'mode', sequence: 1 },
-  fastFilters: { type: Array, default: () => [] },
+  fastFilters: { type: Array, default: () => [], group: 'main', sequence: 6 },
   enableFilterEditing: { type: Boolean, default: false, group: 'additional', sequence: 2 },
-  fastIdAttribute: { type: String, default: 'id' },
-  fastNameAttribute: { type: String, default: 'name' },
-  hasShortlistReset: { type: Boolean, default: false, group: 'main', sequence: 5 },
-  badge: { type: String, default: '' },
-  badgeIcon: { type: String, default: null },
-  badgeType: { type: String, default: 'default' }, // default, info, success, warning, error
+  fastIdAttribute: { type: String, default: 'id', group: 'additional', sequence: 5 },
+  fastNameAttribute: { type: String, default: 'name', group: 'additional', sequence: 6 },
+  hasShortlistReset: { type: Boolean, default: false, group: 'main', sequence: 4 },
+  badge: { type: String, default: '', group: 'additional', sequence: 7 },
+  badgeIcon: { type: String, default: null, group: 'additional', sequence: 8 },
+  badgeType: {
+    type: String,
+    default: 'default',
+    options: ['default', 'info', 'success', 'warning', 'error'],
+    group: 'additional',
+    sequence: 9,
+  },
   badgeTitle: {
     type: String,
     default: null,
@@ -57,13 +63,15 @@ const props = defineProps({
       }
       return true;
     },
+    group: 'additional',
+    sequence: 10,
   },
   shortlistColumnCount: { type: Number, default: 1 },
   texts: {
     type: Object,
     default: () => ({}),
     group: 'additional',
-    sequence: 100,
+    sequence: 4,
   },
   builderOptions: {
     type: Object,
@@ -257,6 +265,7 @@ useBuilderRegistration('LxFilters', props, { texts: defaultTexts, addToStack: fa
           />
           <LxDropDownMenu
             v-if="(fastFilters && fastFilters.length > 1) || enableFilterEditing"
+            :id="`${id}-fast-filters-menu`"
             :actionDefinitions="fastFilterDisplay"
             :disabled="disabled"
             @actionClick="(id) => fastFilterClick(id)"
@@ -293,6 +302,7 @@ useBuilderRegistration('LxFilters', props, { texts: defaultTexts, addToStack: fa
     </LxExpander>
     <div class="shortlist-wrapper" v-if="$slots.shortlist && filterSize.height.value === 0">
       <LxForm
+        :id="`${id}-shortlist-form`"
         kind="compact"
         :column-count="shortlistColumnCount"
         :show-footer="false"

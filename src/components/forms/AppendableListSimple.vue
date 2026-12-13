@@ -55,11 +55,16 @@ onMounted(() => {
 <template>
   <div
     :id="id"
-    class="lx-appendable-list lx-appendable-list-simple"
+    class="lx-appendable-list lx-appendable-list-simple lx-region-component"
     :class="[{ 'lx-appendable-list-compact': kind === 'compact' }]"
   >
     <div v-for="(item, index) in model" :key="index" class="lx-appendable-list-item">
-      <LxForm kind="stripped" :columnCount="columnCount" :required-mode="props.requiredMode">
+      <LxForm
+        :id="`${id}-${index}-form`"
+        kind="stripped"
+        :columnCount="columnCount"
+        :requiredMode="props.requiredMode"
+      >
         <slot name="customItem" v-bind="{ item, index }" />
       </LxForm>
 
