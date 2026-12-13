@@ -158,6 +158,59 @@ is missing from `items` is now shown as the id instead of an empty field.
 - Don't add new usages of `preloadedItems` or function `items`.
 - Update `customItem` templates to the `{ item, context }` slot props when switching to `mode="new"`.
 
+## 2.3.16 → 2.3.17
+
+### Breaking changes
+
+#### LxPersonDisplay
+
+LxPersonDisplay's styles have moved into their own file -
+`lx-person-displays.css`. If you import style files one by one instead of a bundle, add it:
+
+```js
+import '@dativa-lv/lx-ui/dist/styles/lx-person-displays.css';
+```
+
+#### LxForm
+
+**Token renames**
+
+- `--form-section-padding` → `--form-section-padding-l`
+- `--form-header-footer-divider-display` → `--form-header-divider-display` and
+  `--form-footer-divider-display`
+- `--form-footer-button-min-width` → `--form-footer-button-primary-min-width`,
+  `--form-footer-button-secondary-min-width` and `--form-footer-button-tertiary-min-width`
+
+**Token removals**
+
+- `--padding-form-negative` (`calc(var(--space-2000) * -1)`)
+- `--gap-form` (`--space-2000`)
+- `--gap-form-small-side`  (`--space-1000`)
+- `--gap-form-small` (`--space-2000` `--space-1000` `--space-1000`)
+
+**Markup change**
+
+The header, body and footer are now wrapped in `.lx-form-grid-content`. Selectors using
+`.lx-form-grid >` to reach them no longer match:
+
+```css
+/* Before */
+.lx-form-grid > .lx-main { … }
+
+/* After */
+.lx-form-grid-content > .lx-main { … }
+```
+
+#### LxModal
+
+**Token removals**
+
+These tokens weren't used anywhere:
+- `--modal-margin-top` (`--space-3000`)
+- `--modal-margin-bottom` (`--space-3000`)
+- `--modal-margin-right` (`--space-3000`)
+- `--modal-margin-left` (`--space-3000`)
+
 ## 2.3.15 → 2.3.16
 
 ### Breaking changes

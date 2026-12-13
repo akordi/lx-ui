@@ -1,5 +1,15 @@
 <script setup>
-import { ref, computed, watch, onMounted, nextTick, inject, provide, onBeforeUnmount } from 'vue';
+import {
+  ref,
+  shallowRef,
+  computed,
+  watch,
+  onMounted,
+  nextTick,
+  inject,
+  provide,
+  onBeforeUnmount,
+} from 'vue';
 import LxButton from '@/components/Button.vue';
 import LxActionButton from '@/components/ActionButton.vue';
 import LxExpander from '@/components/Expander.vue';
@@ -47,35 +57,37 @@ const props = defineProps({
     sequence: 5,
     options: ['default', 'draggable', 'treelist'],
   },
-  idAttribute: { type: String, default: 'id', group: 'additional', sequence: 86 },
-  nameAttribute: { type: String, default: 'name', group: 'additional', sequence: 87 },
-  descriptionAttribute: { type: String, default: 'description', group: 'additional', sequence: 88 },
-  hrefAttribute: { type: String, default: 'href', group: 'additional', sequence: 89 },
-  groupAttribute: { type: String, default: 'group', group: 'additional', sequence: 90 },
-  clickableAttribute: { type: String, default: 'clickable', group: 'additional', sequence: 91 },
-  iconAttribute: { type: String, default: 'icon', group: 'additional', sequence: 92 },
-  iconSetAttribute: { type: String, default: 'iconSet', group: 'additional', sequence: 93 },
-  tooltipAttribute: { type: String, default: 'tooltip', group: 'additional', sequence: 94 },
-  categoryAttribute: { type: String, default: 'category', group: 'additional', sequence: 95 },
-  childrenAttribute: { type: String, default: 'children', group: 'additional', sequence: 96 },
-  hasChildrenAttribute: { type: String, default: 'hasChildren', group: 'additional', sequence: 97 },
-  selectableAttribute: { type: String, default: 'selectable', group: 'additional', sequence: 98 },
-  orderAttribute: { type: String, default: 'order', group: 'additional', sequence: 99 },
+  idAttribute: { type: String, default: 'id', group: 'additional', sequence: 13 },
+  nameAttribute: { type: String, default: 'name', group: 'additional', sequence: 14 },
+  descriptionAttribute: { type: String, default: 'description', group: 'additional', sequence: 15 },
+  hrefAttribute: { type: String, default: 'href', group: 'additional', sequence: 16 },
+  groupAttribute: { type: String, default: 'group', group: 'additional', sequence: 17 },
+  clickableAttribute: { type: String, default: 'clickable', group: 'additional', sequence: 18 },
+  iconAttribute: { type: String, default: 'icon', group: 'additional', sequence: 19 },
+  iconSetAttribute: { type: String, default: 'iconSet', group: 'additional', sequence: 20 },
+  tooltipAttribute: { type: String, default: 'tooltip', group: 'additional', sequence: 21 },
+  categoryAttribute: { type: String, default: 'category', group: 'additional', sequence: 22 },
+  childrenAttribute: { type: String, default: 'children', group: 'additional', sequence: 23 },
+  hasChildrenAttribute: { type: String, default: 'hasChildren', group: 'additional', sequence: 24 },
+  selectableAttribute: { type: String, default: 'selectable', group: 'additional', sequence: 25 },
+  orderAttribute: { type: String, default: 'order', group: 'additional', sequence: 26 },
   actionDefinitions: { type: Array, default: null, group: 'main', sequence: 3 },
   toolbarActionDefinitions: { type: Array, default: () => [], group: 'additional', sequence: 1 },
   actionsLayout: {
     type: String,
     default: 'default',
     group: 'additional',
-    sequence: 8,
+    sequence: 12,
     options: ['default', 'vertical'],
   },
-  emptyStateActionDefinitions: { type: Array, default: null, group: 'additional', sequence: 6 },
-  emptyStateIcon: { type: String, default: '', group: 'additional', sequence: 7 },
+  emptyStateActionDefinitions: { type: Array, default: null, group: 'additional', sequence: 5 },
+  emptyStateIcon: { type: String, default: '', group: 'additional', sequence: 8 },
   listType: { type: String, default: '3', group: 'main', sequence: 6, options: ['1', '2', '3'] },
   searchString: {
     type: String,
     default: '',
+    group: 'additional',
+    sequence: 28,
   },
   searchSide: {
     type: String,
@@ -84,7 +96,7 @@ const props = defineProps({
     sequence: 10,
     options: ['client', 'server'],
   },
-  searchItems: { type: Array, default: () => [] }, // searchSide 'server' only. Suggestions for the typed searchString
+  searchItems: { type: Array, default: () => [], group: 'additional', sequence: 29 }, // searchSide 'server' only. Suggestions for the typed searchString
   showLoadMore: { type: Boolean, default: false, group: 'main', sequence: 13 },
   loading: { type: Boolean, default: false, group: 'mode', sequence: 1 },
   busy: { type: Boolean, default: false, group: 'mode', sequence: 2 },
@@ -97,13 +109,18 @@ const props = defineProps({
     sequence: 8,
     options: ['single', 'multiple'],
   },
-  selectionActionDefinitions: { type: Array, default: () => [], group: 'additional', sequence: 2 },
-  actionGroupDefinitions: { type: Array, default: null },
-  toolbarActionGroupDefinitions: { type: Array, default: null },
-  selectionActionGroupDefinitions: { type: Array, default: null },
-  emptyStateActionGroupDefinitions: { type: Array, default: null },
-  includeUnspecifiedGroups: { type: Boolean, default: false, group: 'additional', sequence: 4 },
-  itemsStates: { type: Object, default: null },
+  selectionActionDefinitions: { type: Array, default: () => [], group: 'additional', sequence: 3 },
+  actionGroupDefinitions: { type: Array, default: null, group: 'main', sequence: 4 },
+  toolbarActionGroupDefinitions: { type: Array, default: null, group: 'additional', sequence: 2 },
+  selectionActionGroupDefinitions: { type: Array, default: null, group: 'additional', sequence: 4 },
+  emptyStateActionGroupDefinitions: {
+    type: Array,
+    default: null,
+    group: 'additional',
+    sequence: 6,
+  },
+  includeUnspecifiedGroups: { type: Boolean, default: false, group: 'additional', sequence: 10 },
+  itemsStates: { type: Object, default: null, group: 'additional', sequence: 7 },
   mode: {
     type: String,
     default: 'client',
@@ -118,11 +135,11 @@ const props = defineProps({
     sequence: 11,
     options: ['default', 'compact'],
   },
-  labelId: { type: String, default: null },
-  hasSkipLink: { type: Boolean, default: false, group: 'additional', sequence: 5 },
-  hasVirtualization: { type: Boolean, default: true, group: 'additional', sequence: 3 },
-  stickyToolbar: { type: Boolean, default: false, group: 'main', sequence: 13 },
-  texts: { type: Object, default: () => ({}), group: 'additional', sequence: 100 },
+  labelId: { type: String, default: null, group: 'additional', sequence: 30 },
+  hasSkipLink: { type: Boolean, default: false, group: 'additional', sequence: 11 },
+  hasVirtualization: { type: Boolean, default: true, group: 'additional', sequence: 9 },
+  stickyToolbar: { type: Boolean, default: false, group: 'main', sequence: 14 },
+  texts: { type: Object, default: () => ({}), group: 'additional', sequence: 27 },
   builderOptions: {
     type: Object,
     default: () => ({
@@ -217,7 +234,7 @@ const draggableIsDisabledByQuery = ref(false);
 const dragging = ref(false);
 const statesNotDefined = ref({});
 const showInvisibleBlock = ref(false);
-const draggable = ref(null);
+const draggable = shallowRef(null);
 const loadingLib = ref(false);
 const listWrapper = ref(null);
 const toolbarRef = ref(null);
@@ -1548,6 +1565,7 @@ defineExpose({ validate, cancelSelection, selectRows, toggleSearch });
 
     <LxLoaderView :loading="loadingLib" label="" :texts="loaderViewTexts">
       <LxSkipLink
+        :id="`${id}-skip-link`"
         v-if="props.hasSkipLink"
         :label="displayTexts.skipLinkLabel"
         :title="displayTexts.skipLinkTitle"
@@ -1612,6 +1630,7 @@ defineExpose({ validate, cancelSelection, selectRows, toggleSearch });
               class="selection-action-buttons-small"
             >
               <LxDropDownMenu
+                :id="`${id}-selection-actions-menu`"
                 :disabled="loading || busy"
                 :actionDefinitions="selectionActionsResolved"
                 :actionGroupDefinitions="selectionActionGroupDefinitions"
@@ -1620,6 +1639,7 @@ defineExpose({ validate, cancelSelection, selectRows, toggleSearch });
                 "
               >
                 <LxButton
+                  :id="`${id}-selection-overflow-button`"
                   icon="menu"
                   kind="ghost"
                   :label="displayTexts.overflowMenu"
@@ -1670,6 +1690,7 @@ defineExpose({ validate, cancelSelection, selectRows, toggleSearch });
                 class="selection-action-buttons-small"
               >
                 <LxDropDownMenu
+                  :id="`${id}-selection-actions-menu`"
                   :disabled="loading || busy"
                   :actionDefinitions="selectionActionsResolved"
                   :actionGroupDefinitions="selectionActionGroupDefinitions"
@@ -1678,6 +1699,7 @@ defineExpose({ validate, cancelSelection, selectRows, toggleSearch });
                   "
                 >
                   <LxButton
+                    :id="`${id}-selection-overflow-button`"
                     icon="menu"
                     kind="ghost"
                     :label="displayTexts.overflowMenu"
@@ -2746,6 +2768,7 @@ defineExpose({ validate, cancelSelection, selectRows, toggleSearch });
 
       <LxEmptyState
         v-if="items?.length === 0 && !(loading || busy) && !searchStringClientRaw"
+        :id="`${id}-empty-state`"
         :label="displayTexts?.noItems"
         :description="displayTexts?.noItemsDescription"
         :icon="emptyStateIcon"
@@ -2760,11 +2783,13 @@ defineExpose({ validate, cancelSelection, selectRows, toggleSearch });
           ((props.kind !== 'treelist' && filteredItems.length === 0) ||
             (props.kind === 'treelist' && filteredTreeItems?.length === 0))
         "
+        :id="`${id}-not-found`"
         :label="`${displayTexts.notFoundSearch} ${JSON.stringify(searchStringClientRaw)}`"
         :announce="showInvisibleBlock"
       />
       <div class="lx-load-more-button" v-if="showLoadMore">
         <LxButton
+          :id="`${id}-load-more-button`"
           :label="displayTexts.loadMore"
           icon="add-item"
           kind="tertiary"
