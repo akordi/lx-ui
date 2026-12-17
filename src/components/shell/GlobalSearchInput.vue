@@ -4,6 +4,7 @@ import { lxDefineAsyncComponent } from '@/utils/dynamicImportUtils';
 import { isClient, useEventListener } from '@vueuse/core';
 
 import LxIcon from '@/components/Icon.vue';
+import LxSearchableText from '@/components/SearchableText.vue';
 import { shellContextKey } from '@/components/shell/shellContext';
 
 const LxAutoComplete = lxDefineAsyncComponent(() => import('@/components/AutoComplete.vue'));
@@ -109,6 +110,7 @@ defineExpose({ isInSearch, getDetailsButton });
       :items="items"
       :loading="props.globalSearchLoading"
       :queryMinLength="1"
+      :queryDebounce="props.globalSearchQueryDebounce"
       :hasDetails="true"
       detailMode="simple"
       :placeholder="texts.placeholder"
@@ -127,7 +129,12 @@ defineExpose({ isInSearch, getDetailsButton });
             :value="item.icon"
             :iconSet="item.iconSet"
           />
-          <span :class="{ 'lx-first-line-text': item.icon }">{{ item.name }}</span>
+          <LxSearchableText
+            mode="words"
+            :class="{ 'lx-first-line-text': item.icon }"
+            :value="item.name"
+            :searchString="query"
+          />
         </span>
       </template>
     </LxAutoComplete>
