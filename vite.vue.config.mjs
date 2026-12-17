@@ -36,6 +36,8 @@ const vueConfig = defineConfig({
     vue(),
     dts({
       outDir: 'dist/types',
+      // TypeScript 6 defaults rootDir to the tsconfig folder, which would nest output under src/.
+      compilerOptions: { rootDir: path.resolve(import.meta.dirname, 'src') },
       include: ['src/**/*'],
       exclude: ['tests/**', '**/*.test.*', '**/*.spec.*'],
       afterBuild: () => {

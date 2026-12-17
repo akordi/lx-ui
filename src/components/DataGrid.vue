@@ -84,6 +84,7 @@ const emits = defineEmits([
   'selectionActionClick',
   'toolbarActionClick',
   'emptyStateActionClick',
+  'hotkeyToggle',
 ]);
 
 provide('rowRequired', ref(null));
@@ -2258,6 +2259,7 @@ defineExpose({ cancelSelection, selectRows, sortBy });
       :sticky="stickyToolbar"
       :wrapperRef="dataGridWrapperRef"
       @actionClick="toolbarClick"
+      @hotkeyToggle="(detail) => emits('hotkeyToggle', detail)"
       @search="search"
       @selectAll="selectRows"
       @deselectAll="cancelSelection"
