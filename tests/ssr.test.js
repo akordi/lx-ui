@@ -14,8 +14,8 @@ test('runs without browser globals', () => {
   expect(typeof document).toBe('undefined');
 });
 
-async function renderUnderSsr(component) {
-  const app = createSSRApp({ render: () => h(component) });
+async function renderUnderSsr(component, props) {
+  const app = createSSRApp({ render: () => h(component, props) });
   app.use(createLx, { systemId: 'ssr-audit', environment: 'test' });
   return renderToString(app);
 }
@@ -60,15 +60,9 @@ test.each(componentEntries)(
 // prop that defaults off is invisible to a props-less sweep no matter how exhaustive the export
 // list is; it has to be exercised explicitly. (Found the hard way: both threw `window`/`document
 // is not defined` in setup() under SSR.)
-async function renderUnderSsrWithProps(component, props) {
-  const app = createSSRApp({ render: () => h(component, props) });
-  app.use(createLx, { systemId: 'ssr-audit', environment: 'test' });
-  return renderToString(app);
-}
-
 test('LxShell with hasGlobalSearch renders GlobalSearch under SSR without a browser global', async () => {
   try {
-    const html = await renderUnderSsrWithProps(components.LxShell, { hasGlobalSearch: true });
+    const html = await renderUnderSsr(components.LxShell, { hasGlobalSearch: true });
     expect(html).toContain('lx-global-search');
   } catch (err) {
     // Same unrelated, pre-existing Vue SSR quirk the main sweep above tolerates (a directive
@@ -93,7 +87,7 @@ test('LxLogoDisplay does not reject asynchronously under SSR', async () => {
   process.on('unhandledRejection', onRejection);
   try {
     const { default: LxLogoDisplay } = await import('@/components/LogoDisplay.vue');
-    await renderUnderSsrWithProps(LxLogoDisplay, { value: 'dativa', theme: 'dark' });
+    await renderUnderSsr(LxLogoDisplay, { value: 'dativa', theme: 'dark' });
     await new Promise((resolve) => {
       setTimeout(resolve, 1000);
     });
